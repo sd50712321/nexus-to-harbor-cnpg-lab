@@ -1,0 +1,104 @@
+---
+# ===========================================================================
+# Kyverno 설치 (cp1) + Longhorn instance-manager 메모리 정책
+#
+#   kyverno_install_method: helm    → 미러 차트 (charts/kyverno-<ver>.tgz)
+#                           kubectl → 미러 install.yaml (이미지 이름이 reg.kyverno.io 라 certs.d 미러 필요)
+# ===========================================================================
+
+# ---------------------------------------------------------------------------
+# Helm 판
+# ---------------------------------------------------------------------------
+- name: 차트 내려받기 (미러)
+  ansible.builtin.get_url:
+    url: "http://{{ registry_ip }}:8080/charts/kyverno-{{ kyverno_chart_version }}.tgz"
+    dest: "/root/kyverno-{{ kyverno_chart_version }}.tgz"
+    mode: "0644"
+  when: kyverno_install_method == "helm"
+
+- name: values 파일
+  ansible.builtin.template:
+    src: kyverno-values.yaml.j2
+    dest: /root/kyverno-values.yaml
+    mode: "0600"
+  when: kyverno_install_method == "helm"
+
+- name: Kyverno 설치/갱신 (helm)
+  kubernetes.core.helm:
+    name: kyverno
+    chart_ref: "/root/kyverno-{{ kyverno_chart_version }}.tgz"
+    release_namespace: "{{ kyverno_namespace }}"
+    create_namespace: true
+    kubeconfig: /etc/kubernetes/admin.conf
+    values_files:
+      - /root/kyverno-values.yaml
+    wait: true
+    wait_timeout: 10m
+  when: kyverno_install_method == "helm"
+
+# ---------------------------------------------------------------------------
+# kubectl 판 — 업스트림 install.yaml 그대로 (네임스페이스 kyverno 고정)
+# ---------------------------------------------------------------------------
+- name: install.yaml 내려받기 (미러)
+  ansible.builtin.get_url:
+    url: "http://{{ registry_ip }}:8080/kyverno-install-{{ kyverno_version }}.yaml"
+    dest: "/root/kyverno-install-{{ kyverno_version }}.yaml"
+    mode: "0644"
+  when: kyverno_install_method == "kubectl"
+
+- name: Kyverno 설치 (kubectl)
+  ansible.builtin.command: >
+    kubectl --kubeconfig=/etc/kubernetes/admin.conf apply --server-side -f /root/kyverno-install-{{ kyverno_version }}.yaml
+  when: kyverno_install_method == "kubectl"
+  changed_when: true
+
+# ---------------------------------------------------------------------------
+# 공통: 준비 대기 → 정책 적용
+# ---------------------------------------------------------------------------
+- name: admission-controller 가 뜰 때까지
+  ansible.builtin.command: >
+    kubectl --kubeconfig=/etc/kubernetes/admin.conf -n {{ kyverno_namespace }}
+    rollout status deploy/kyverno-admission-controller --timeout=600s
+  changed_when: false
+
+- name: Longhorn IM 메모리 정책 파일
+  ansible.builtin.template:
+    src: longhorn-im-resources.yaml.j2
+    dest: /root/kyverno-longhorn-im-memory.yaml
+    mode: "0644"
+
+- name: Longhorn IM 메모리 정책 적용
+  ansible.builtin.command: >
+    kubectl --kubeconfig=/etc/kubernetes/admin.conf apply -f /root/kyverno-longhorn-im-memory.yaml
+  register: policy_apply
+  changed_when: "'unchanged' not in policy_apply.stdout"
+
+# 정책이 webhook 에 반영되는 데 몇 초 걸린다. 그 사이 만들어진 파드는 안 바뀐다.
+# MutatingPolicy 의 status 에는 Ready 조건이 없다 (`kubectl wait --for=condition=Ready` 는 timeout).
+# 조건은 WebhookConfigured·RBACPermissionsGranted, 종합은 status.conditionStatus.ready — P11.
+- name: 정책이 webhook 에 반영될 때까지 (WebhookConfigured=True)
+  ansible.builtin.command: >
+    kubectl --kubeconfig=/etc/kubernetes/admin.conf get mutatingpolicies.policies.kyverno.io/longhorn-instance-manager-memory
+    -o jsonpath='{.status.conditionStatus.conditions[?(@.type=="WebhookConfigured")].status}'
+  register: policy_webhook
+  until: policy_webhook.stdout == "True"
+  retries: 24
+  delay: 5
+  changed_when: false
+
+- name: 상태
+  ansible.builtin.shell:
+    cmd: |
+      export KUBECONFIG=/etc/kubernetes/admin.conf
+      kubectl -n {{ kyverno_namespace }} get pods -o wide --no-headers | awk '{print $1, $2, $3, $7}'
+      echo ---
+      kubectl get mutatingpolicies.policies.kyverno.io -o custom-columns=NAME:.metadata.name,READY:.status.conditionStatus.ready,WEBHOOK:.status.conditionStatus.conditions[?\(@.type==\"WebhookConfigured\"\)].status,FAIL:.spec.failurePolicy
+      echo ---
+      kubectl get mutatingwebhookconfigurations -o name | grep kyverno
+  register: ky_status
+  changed_when: false
+  check_mode: false
+
+- name: 상태 출력
+  ansible.builtin.debug:
+    msg: "{{ ky_status.stdout_lines }}"
