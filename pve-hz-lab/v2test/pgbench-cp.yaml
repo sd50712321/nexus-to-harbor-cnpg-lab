@@ -1,0 +1,29 @@
+# 쓰기 부하. V2 가 아닌 노드(cp2)에 고정해 시험 대상에서 뺀다. 끊기면 5초 뒤 다시 붙는다.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pgbench, namespace: v2test}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: pgbench}}
+  template:
+    metadata: {labels: {app: pgbench}}
+    spec:
+      nodeSelector: {kubernetes.io/hostname: cp2}
+      tolerations: [{key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}]
+      containers:
+        - name: pgbench
+          image: ghcr.io/cloudnative-pg/postgresql:16.15-minimal-bookworm
+          env:
+            - {name: PGHOST, value: pg-prod-rw}
+            - {name: PGUSER, valueFrom: {secretKeyRef: {name: pg-prod-app, key: username}}}
+            - {name: PGPASSWORD, valueFrom: {secretKeyRef: {name: pg-prod-app, key: password}}}
+            - {name: PGDATABASE, value: app}
+          command: ["bash","-c"]
+          args:
+            - |
+              until pgbench -i -s 20 -q 2>&1 | tail -1; do sleep 5; done
+              while true; do
+                echo "$(date -u +%T) start"
+                pgbench -c 4 -j 2 -T 600 -P 10 2>&1 | grep -E 'progress|tps|error|abort|FATAL' 
+                echo "$(date -u +%T) pgbench exited, retry in 5s"; sleep 5
+              done

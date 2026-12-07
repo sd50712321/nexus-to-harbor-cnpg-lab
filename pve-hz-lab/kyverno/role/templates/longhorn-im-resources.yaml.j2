@@ -1,0 +1,58 @@
+# Longhorn instance-manager 파드의 memory request/limit 을 생성 시점에 바꾼다.
+#
+# 왜 Kyverno 인가 (notes/LONGHORN-IM-128MI.md):
+#   longhorn-manager 가 IM 파드를 만들 때마다 memory 128Mi 를 박는다 (instance_manager_controller.go 2121).
+#   kubectl 로 고쳐도 다음 재생성(삭제·drain·설정 변경) 때 128Mi 로 돌아온다.
+#   LimitRange 는 값이 "없을 때만" 채우므로 이미 128Mi 가 적힌 파드는 못 고친다.
+#   생성 요청 자체를 고치는 건 mutating admission webhook 뿐이다.
+#
+# 규격: Kyverno 1.20 은 구형 kyverno.io/v1 ClusterPolicy 를 더 이상 실행하지 않는다 (차트 values upgrade.* 주석).
+#   policies.kyverno.io/v1 MutatingPolicy — 차트 CRD(kyverno-api/templates/crds/policies.kyverno.io_mutatingpolicies.yaml)
+#   와 공식 문서(kyverno/website src/content/docs/docs/policy-types/mutating-policy.mdx) 대조.
+#   ApplyConfiguration 은 server-side-apply 병합이라 containers 는 name 으로 합쳐지고,
+#   requests/limits 맵은 memory 만 바뀌고 cpu·hugepages-2Mi 는 Longhorn 이 넣은 값이 남는다.
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: longhorn-instance-manager-memory
+  annotations:
+    policies.kyverno.io/title: Longhorn instance-manager memory
+    policies.kyverno.io/description: >-
+      longhorn-manager 가 하드코딩한 instance-manager memory 128Mi 를 운영 값으로 바꾼다.
+spec:
+  # Ignore: Kyverno 가 내려가 있어도 IM 파드 생성은 막지 않는다 (그때는 128Mi 로 뜬다).
+  # Fail 로 바꾸면 Kyverno 장애가 곧 Longhorn 장애(IM 못 뜸)가 된다.
+  failurePolicy: Ignore
+  evaluation:
+    admission:
+      enabled: true
+    # 이미 떠 있는 파드의 resources 는 pod update 로 못 바꾼다(resize 서브리소스 전용) → 재생성 때만 적용
+    mutateExisting:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: {{ longhorn_namespace }}
+    objectSelector:
+      matchLabels:
+        longhorn.io/component: instance-manager
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: ['v1']
+        operations: ['CREATE']
+        resources: ['pods']
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >
+          Object{
+            spec: Object.spec{
+              containers: object.spec.containers.filter(c, c.name == "instance-manager").map(c, Object.spec.containers{
+                name: c.name,
+                resources: Object.spec.containers.resources{
+                  requests: {"memory": "{{ kyverno_im_memory_request }}"},
+                  limits: {"memory": "{{ kyverno_im_memory_limit }}"}
+                }
+              })
+            }
+          }

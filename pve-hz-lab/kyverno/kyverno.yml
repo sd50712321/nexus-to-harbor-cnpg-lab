@@ -1,0 +1,17 @@
+---
+# ===========================================================================
+# Kyverno 1.20.0 + Longhorn instance-manager 메모리 정책 — pve-hz 랩
+#
+#   ansible-playbook kyverno.yml
+#   ansible-playbook kyverno.yml -e kyverno_install_method=kubectl   # install.yaml 판
+#
+# 미러에 Kyverno 이미지·차트·install.yaml 이 있어야 한다: ansible-playbook cluster.yml --limit registry
+# kubectl 판은 reg.kyverno.io 미러가 노드에 있어야 한다:   ansible-playbook registry-mirrors.yml
+# ===========================================================================
+- name: Kyverno 설치
+  hosts: cp_first
+  become: true
+  environment:
+    PATH: "/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin"
+  roles:
+    - kyverno
