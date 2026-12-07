@@ -203,7 +203,7 @@ Kyverno 없이 같은 일을 하는 내장 기능은 `MutatingAdmissionPolicy` �
 | 그 상태에서 IM 파드 삭제 → 재생성 | SPDK 가 `-c 0x60` 으로 시작하다 `EAL: Cannot set affinity` → `Failed to initialize DPDK`. InstanceManager CR 이 `starting` ↔ `error` 를 반복한다. 파드는 그동안 `1/1 Running` 으로 보이는 구간이 있다 |
 | 코어를 가져간 파드 삭제 | 공유 풀 `0-7` 로 복귀. 다음 재시도에서 IM `running` (106초) |
 
-즉 kubelet 은 마스크를 모르고, 마스크 코어를 다른 파드에게 내줄 수 있다. 이미 떠 있는 IM 은 조용히 다른 코어로 밀려나고(이름은 여전히 `reactor_5`), 그 뒤 재생성되는 IM 은 뜨지 못한다. 볼륨이 붙은 상태에서 리액터가 밀려났을 때의 I/O 영향은 보지 않았다(볼륨 없음).
+즉 kubelet 은 마스크를 모르고, 마스크 코어를 다른 파드에게 내줄 수 있다. 이미 떠 있는 IM 은 조용히 다른 코어로 밀려나고(이름은 여전히 `reactor_5`), 그 뒤 재생성되는 IM 은 뜨지 못한다. 볼륨이 붙은 상태는 4절에서 봤다.
 
 ### 3. `reservedSystemCPUs` 에 마스크 코어를 넣으면 막히는가 (w1)
 
@@ -214,9 +214,37 @@ w1 의 `/var/lib/kubelet/config.yaml` 에 `reservedSystemCPUs: "0,5-6"` 을 넣�
 - `cpu: 4` Guaranteed 파드를 띄우니 `1-4` 를 받았다. 공유 풀 `0,5-7`. IM cpuset `0,5-7`, 리액터는 5·6 유지, `dpdk-intr` 는 `0,7`.
 - 그 상태에서 IM 파드 삭제 → 재생성: 71초 뒤 `running`, 리액터 5·6, SPDK 초기화 오류 0줄.
 
-막힌다. 대가는 allocatable CPU 감소이고, Burstable·BestEffort 파드는 여전히 5·6 에 올 수 있다(전용은 아니다). `strict-cpu-reservation` 옵션(1.35 부터 정식)은 예약 코어를 공유 풀에서도 빼므로 이 용도에는 켜면 안 된다(공식 문서 근거, 미실측).
+막힌다. 대가는 allocatable CPU 감소이고, Burstable·BestEffort 파드는 여전히 5·6 에 올 수 있다(전용은 아니다). `strict-cpu-reservation` 옵션(1.35 부터 정식)은 예약 코어를 공유 풀에서도 빼므로 이 용도에는 켜면 안 된다(5절에서 실측).
 
 시험 뒤 w1 의 kubelet 설정과 마스크(`0x3`)는 원래대로 되돌렸다.
+
+### 4. 볼륨과 부하가 있는 상태에서 같은 충돌 (12-07, CNPG 3 인스턴스 + pgbench)
+
+구성: cores=0 + 마스크 `0x60`, `pg-prod` 3 인스턴스(볼륨 3개, 3벌 복제, xfs), 프라이머리 pg-prod-1 은 w1. pgbench 는 cp2 에서 `-c 4 -j 2`. 실행 `v2test/cpuset-vol-run.sh`, 원본 로그 `v2test/results/cpuset-vol-test.log`.
+
+| 시각(UTC) | 한 일 | 결과 |
+|---|---|---|
+| 01:04:39 | w1 에 `cpu: 6` Guaranteed 파드 | w1 IM cpuset `0,7`. `reactor_5` 는 CPU 0, `reactor_6` 은 CPU 7 로 밀려남. IM `running`, 볼륨 3개 `healthy`, pgbench 실패 0건 (2분 16초 관찰) |
+| 01:07:06 | 그 상태에서 w1 IM 파드 삭제 | 20초 안에 pgbench 0 tps. 01:08:09 `PANIC: could not fdatasync file ...: Input/output error`. w1 에 붙어 있던 볼륨 `faulted`, 나머지 둘 `degraded`. CNPG 가 pg-prod-1 → pg-prod-2 로 failover |
+| 01:07~01:11 | (관찰 4분 26초) | w1 IM 은 계속 `starting`. pg-prod-1 은 CrashLoopBackOff → `Init:0/1`. 인스턴스 2/3 |
+| 01:11:32 | 코어를 가져간 파드 삭제 | 01:12:13 w1 IM `running` (41초). 01:14:42 볼륨 3개 `healthy` (3분 10초). 01:16:05 인스턴스 3/3 (4분 33초) |
+
+- 리액터가 밀려난 것만으로는 이 부하에서 I/O 오류가 나지 않았다. 처리량 비교는 하지 못했다(기준 구간과 pgbench 실행 회차가 달라 수치를 나란히 놓을 수 없다).
+- IM 이 재생성되는 순간부터가 장애다. 그 노드의 엔진과 복제본이 한꺼번에 사라지고, 코어가 돌아올 때까지 IM 이 뜨지 못한다. 평소의 IM 재시작(수십 초)과 달리 원인을 없애기 전에는 끝나지 않는다.
+- 세 노드 모두 `hung_task` 0, Suspended dm 은 재구축 중 1초 표본 1개씩(01:13).
+- pgbench 는 failover 뒤 01:08:19 의 재접속에서 출력 없이 멈춰 있었다. 파드를 다시 만들자 바로 돌았다. 그래서 failover 뒤 쓰기가 언제 재개됐는지는 이 로그로 말할 수 없다.
+
+### 5. `strict-cpu-reservation` 을 켜면 (w1, 볼륨 부착 상태)
+
+`reservedSystemCPUs: "0,5-6"` 에 `cpuManagerPolicyOptions: {strict-cpu-reservation: "true"}` 를 더했다.
+
+- `cpu_manager_state` 의 `defaultCpuSet` 이 `1-4,7` 이 됐다. 예약 코어 0·5·6 이 공유 풀에서도 빠진다.
+- IM cpuset `1-4,7`. `reactor_5` 는 CPU 1, `reactor_6` 은 CPU 4 로 밀려났다. 다른 파드 없이 kubelet 설정만으로 2절과 같은 상태가 된다.
+- 설정을 되돌리고 kubelet 을 재시작하니 cpuset `0-7`, 리액터는 **다시 5·6** 으로 돌아왔다(IM 재시작 없이).
+
+마스크 방식에서는 이 옵션을 켜면 안 된다는 것이 실측으로 확인됐다. IM 재생성까지는 해 보지 않았지만 cpuset 에 5·6 이 없으므로 2절처럼 실패할 조건이다.
+
+시험 뒤 w1 의 kubelet 설정은 원래대로 되돌렸다. 마스크 `0x60`, pg-prod, pgbench 는 그대로 떠 있다.
 
 ## 추가 — Kyverno 로 128Mi 를 실제로 고정할 수 있는가 (12-05 실측, 네임스페이스 `longhorn`)
 Longhorn 을 `longhorn-system` 에서 지우고 운영과 같은 네임스페이스 **`longhorn`** 으로 재설치(`longhorn_namespace`), Kyverno 1.20.0(차트 3.10.0)을 폐쇄망 미러로 설치(`kyverno.yml`). 정책은 `kyverno/role/templates/longhorn-im-resources.yaml.j2`.

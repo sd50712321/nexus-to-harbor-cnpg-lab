@@ -74,3 +74,15 @@
 - 좁히기: 같은 태스크가 common 역할 안에서는 되는데 새 플레이북에서만 실패. 차이는 `gather_facts: false`.
 - 원인: `registry_host` → `registry_ip` → `net_prefix` 가 `ansible_facts`(eth0) 를 쓴다. facts 없이 템플릿이 풀리다 dict 에서 eth0 을 찾는다.
 - 조치: 플레이북에 `gather_facts: true`. common 의 변수를 쓰는 부분 플레이북은 항상 facts 를 모은다.
+
+## P13. 워커를 초기화했는데 재부팅 뒤 `nvme_tcp`·`iscsi_tcp` 모듈이 다시 올라온다
+- 좁히기: `/etc/modules-load.d/longhorn*.conf` 삭제, iscsi·nvme-cli 패키지 삭제까지 했는데 `lsmod` 에 남음. `modules-load.d`·`modprobe.d` 전체를 grep 해도 두 모듈을 가리키는 설정이 없음.
+- 결정적 단서: `journalctl -b` 에서 모듈이 올라온 줄의 호스트 이름이 `localhost` — 호스트 이름이 정해지기 전(initramfs 단계)이다. initramfs 생성 시각(12-04 16:24:37)이 iscsi rpm 설치(16:23:10) 직후.
+- 원인: `kernel-modules` 설치가 initramfs 를 다시 만들었고, 그때 iscsi·nvme-cli 가 있어서 dracut 의 `iscsi`·`nvmf` 모듈이 들어갔다 (`lsinitrd -m` 으로 확인). 이 모듈이 부팅 때마다 드라이버를 올린다.
+- 조치: 패키지 삭제 뒤 `dracut -f --regenerate-all`. `scripts/node-decommission.sh` 의 `LEVEL=os` 에 넣음. 절차는 notes/NODE-DECOMMISSION.md.
+
+## P14. Longhorn 노드에 eviction 을 걸었는데 복제본이 안 움직인다 (볼륨은 healthy)
+- 좁히기: 복제본의 `spec.evictionRequested` 는 true 로 바뀌었는데 2분간 새 복제본이 안 생김. 이벤트는 `EvictionUserRequested` 뿐.
+- 결정적 단서: 볼륨 조건 `Scheduled=False, ReplicaSchedulingFailure: precheck new replica failed: disks are unavailable`.
+- 원인: 워커 3대에 복제본 3벌, `replica-soft-anti-affinity=false`. 한 대를 빼면 새 복제본을 둘 노드가 없다.
+- 조치: 볼륨 `numberOfReplicas` 를 2 로 낮추니 16초 안에 그 노드의 복제본이 지워짐. 노드를 빼기 전에 "남는 노드 수 ≥ 복제본 수" 를 먼저 본다.

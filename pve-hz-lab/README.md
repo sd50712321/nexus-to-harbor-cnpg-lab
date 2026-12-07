@@ -85,10 +85,29 @@ CNPG 3 인스턴스(볼륨 3벌 복제, xfs)에 pgbench 부하를 건 채 V2 노
 - 그래서 다른 Guaranteed 파드가 마스크 코어를 전용으로 받을 수 있습니다. 그 순간 이미 떠 있던 IM 은 재시작이나 경고 없이 리액터가 다른 코어로 밀려났습니다. 그 뒤 재생성된 IM 은 `EAL: Cannot set affinity` 로 SPDK 초기화에 실패했습니다.
 - kubelet 의 `reservedSystemCPUs` 에 마스크 코어를 넣으면 막힙니다. 전용 배정에서 그 코어가 빠지고, IM 은 재생성돼도 마스크 코어에서 떴습니다. 대신 노드의 allocatable CPU 가 줄고, Burstable 파드는 여전히 그 코어에 올 수 있습니다.
 
+- 볼륨과 DB 부하가 있는 상태에서도 같았습니다. 리액터가 밀려난 것만으로는 I/O 오류가 없었지만, 그 노드의 IM 이 재생성되자 20초 안에 쓰기가 멈추고 PostgreSQL 이 `fdatasync` I/O 오류로 죽었습니다. 볼륨 하나가 faulted 가 되고 CNPG 가 failover 했습니다. 코어를 돌려주기 전 4분 넘게 IM 은 뜨지 못했고, 돌려준 뒤 볼륨이 전부 healthy 가 되기까지 3분 10초 걸렸습니다.
+- `strict-cpu-reservation` 을 켜면 예약 코어가 공유 풀에서도 빠져, 다른 파드 없이도 리액터가 마스크 코어에서 밀려났습니다. 마스크 방식에서는 켜면 안 됩니다.
+
 **시험하지 못한 것**
 
-- 볼륨이 붙은 상태에서 리액터가 밀려나거나 IM 이 못 뜰 때의 I/O 영향
-- `strict-cpu-reservation` 옵션을 켠 경우 (공식 문서로만 확인)
+- 리액터가 밀려났을 때의 처리량 변화 (기준 구간과 나란히 놓을 수 있는 측정이 없음)
+- failover 뒤 쓰기가 재개된 시각 (부하 도구가 재접속에서 멈춰 있었음)
+
+## 실험 4: 워커 노드 떼기와 초기화 (12-07)
+
+상세는 [NODE-DECOMMISSION.md](NODE-DECOMMISSION.md) 에 있습니다. DB 부하가 도는 상태에서 워커 두 대를 차례로 떼어 초기화하고 다시 붙였습니다.
+
+순서는 Longhorn 복제본 이전 → drain → `kubectl delete node` → 노드 안 정리 스크립트 → 재부팅 → 확인 스크립트입니다.
+
+**결과**
+
+- `kubeadm reset` 만 하면 확인 항목 32개가 남습니다. 정리 스크립트와 재부팅을 거치면 0 이 됩니다.
+- 남는 Longhorn 노드 수가 복제본 수보다 적으면 복제본 이전이 끝나지 않습니다. 볼륨은 healthy 로 보이고 `ReplicaSchedulingFailure` 조건만 찍힙니다.
+- `wipefs` 는 SPDK blobstore 가 든 V2 디스크를 지우지 못합니다. `blkdiscard` 나 `dd` 를 씁니다.
+- iscsi·nvme-cli 패키지를 지워도 initramfs 를 다시 만들기 전에는 재부팅 때마다 `iscsi_tcp`, `nvme_tcp` 모듈이 올라옵니다.
+- 초기화한 노드를 다시 붙이면 Longhorn 이 새 노드로 등록하고 복제본을 정상으로 받습니다.
+
+**시험하지 못한 것**: 쿠버네티스 흔적만 지우는 단계(`LEVEL=k8s`), 디스크를 지우지 않고 다시 붙이는 경우, Kubespray 의 `remove-node.yml`.
 
 ## 시행착오
 
@@ -104,6 +123,8 @@ CNPG 3 인스턴스(볼륨 3벌 복제, xfs)에 pgbench 부하를 건 채 V2 노
 | P8 | 파드에서 다른 노드의 API 서버로 timeout | iptables 확장 모듈이 `kernel-modules-extra` 에 있어 Cilium 이 마스커레이드 규칙을 못 넣음 |
 | P10 | vCPU 를 늘린 뒤 노드 NotReady | kubelet static CPU manager 가 옛 `cpu_manager_state` 와 달라 기동을 거부함 |
 | P11 | Kyverno 정책을 올려도 파드가 안 바뀜 | 1.20 부터 `kyverno.io/v1 ClusterPolicy` 는 실행되지 않음. `policies.kyverno.io/v1 MutatingPolicy` 로 써야 함 |
+| P13 | 초기화한 노드에서 재부팅 뒤 `nvme_tcp`·`iscsi_tcp` 가 다시 올라옴 | iscsi·nvme-cli 가 있을 때 만들어진 initramfs 에 dracut 의 `iscsi`·`nvmf` 모듈이 들어 있음 |
+| P14 | Longhorn eviction 을 걸어도 복제본이 안 움직임 | 남는 노드 수가 복제본 수보다 적어 새 복제본을 둘 곳이 없음 |
 
 P8 은 RHEL 10 계열에 Cilium 이나 kube-proxy 를 올릴 때 누구나 만나는 문제입니다. `cilium-health` 가 전부 정상으로 나와도 파드에서 노드 IP 로 가는 경로는 따로 확인해야 합니다.
 
@@ -113,7 +134,9 @@ P8 은 RHEL 10 계열에 Cilium 이나 kube-proxy 를 올릴 때 누구나 만�
 |---|---|
 | [LONGHORN-IM-128MI.md](LONGHORN-IM-128MI.md) | 128Mi 의 출처, 모드별 실측, Kyverno 실측, 업스트림 이슈, 결론의 근거 수준, cpuset 충돌 시험 |
 | [V2-STUCK-DM-REPRO.md](V2-STUCK-DM-REPRO.md) | drain 순환 시험 2회의 구성과 결과 |
-| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | 시행착오 P1~P12 |
+| [NODE-DECOMMISSION.md](NODE-DECOMMISSION.md) | 워커 노드를 떼어 내고 초기화하는 절차와 실측 |
+| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | 시행착오 P1~P14 |
+| [scripts/](scripts/) | 노드 정리 스크립트(`node-decommission.sh`)와 확인 스크립트(`node-decommission-verify.sh`) |
 | [kyverno/](kyverno/) | Kyverno 설치 플레이북과 IM 메모리 정책 템플릿 (Ansible 역할, 변수는 랩의 group_vars 에 있어 단독으로는 돌지 않음) |
 | [v2test/](v2test/) | StorageClass, CNPG Cluster, pgbench, 감시·drain 스크립트, cpuset 측정 스크립트(`cpuset-snap.sh`, `lh-set.sh`, `cpuset-taker.yaml`), 결과 로그 |
 
