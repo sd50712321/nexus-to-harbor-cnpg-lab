@@ -134,6 +134,33 @@ spec:
 
 결론: **1.12.2·1.13.x 로 올려도 128Mi limit 과 "코어 번호 지정 불가"는 그대로다.** 메모리 limit 설정은 빨라야 v1.15.0, 핀 모드의 코어 번호 지정은 계획 자체가 없다. 그때까지는 mutating 정책(Kyverno 등)이 유일한 선언적 방법이다.
 
+### 이 결론의 근거 수준 (12-07 추가)
+
+"mutating 정책이 유일하다"는 Longhorn 공식 문서에 나온 말이 아니다. 아래 근거를 놓고 소거해서 내린 결론이다.
+
+| 주장 | 근거 | 수준 |
+|---|---|---|
+| 128Mi 는 코드 상수다 | longhorn-manager 소스 (근거 1) | 소스에서 직접 확인 |
+| 바꾸는 설정이 없다 | 설정 목록에 메모리 관련은 hugepage 크기뿐 | 실측 |
+| 업스트림도 문제로 본다 | #13401, #8332 | 이슈 트래커 (공식 문서 아님) |
+| cores≠0 에서 LimitRange 로 못 덮는다 | limit 이 명시돼 기본값 주입 대상이 아님 | cores=0 만 실측(T4), cores≠0 은 추론 |
+| Kyverno 로 고정된다 | 삭제·drain·설정 변경 뒤 2Gi | 실측 (Helm 판만) |
+| mutating 정책이 유일한 선언적 방법이다 | 위 항목의 소거 | 추론 |
+
+### Kubernetes 내장 기능만으로 되는가 (12-07 추가, 미실측)
+
+Kyverno 없이 같은 일을 하는 내장 기능은 `MutatingAdmissionPolicy` 하나다. API 서버 안에서 CEL 로 생성 요청을 고친다. IM 메모리에 적용해 보지는 않았다.
+
+| Kubernetes | feature gate `MutatingAdmissionPolicy` | 쓰려면 |
+|---|---|---|
+| 1.36 이상 | stable, 기본 켜짐 | 정책만 올린다 |
+| 1.34 ~ 1.35 | beta, 기본 꺼짐 | API 서버에 feature gate 와 beta API 를 켜고 재시작 |
+| 1.33 이하 | alpha | 운영에 쓰기 어렵다 |
+
+출처: kubernetes/website `content/en/docs/reference/command-line-tools-reference/feature-gates/MutatingAdmissionPolicy.md` (2026-12-07 확인). 이 랩은 1.34.11 이라 API 서버 설정 변경이 필요한 구간이다.
+
+나머지 내장 기능은 해당하지 않는다. LimitRange 는 cores=0 에서 limit 을 넣는 데만 쓰인다(T4). in-place resize 는 그 파드의 수명 동안만 유효하다(T1, T9-b). ResourceQuota 는 값을 바꾸지 않는다.
+
 ## 추가 — `cores=0` + 마스크 `0x60`(CPU 5·6) 재부착 시험 (12-05, 워커 8 vCPU)
 전제: w1~w3 을 8 vCPU 로 올림(static CPU manager 노드는 vCPU 변경 뒤 `cpu_manager_state` 삭제 필요 — TROUBLESHOOTING P10). 볼륨 없음.
 
@@ -145,6 +172,51 @@ spec:
 | T4 w3 drain → 재부팅 → uncordon | hugepages 2Gi 유지(grubby+sysctl), IM running, 5·6번 | uncordon 뒤 70s (재부팅 전체 130s) |
 
 결론: 마스크 모드에서는 삭제·드레인·재부팅 어느 경우에도 IM 이 설정한 코어(5·6)로 돌아온다. 설정의 정본이 Longhorn 설정(CR)이라 파드 재생성과 무관하다. 코어 전용 보장만 없다(다른 파드가 5·6 에 올 수 있음 → OS `isolcpus` 로 보완 가능, 미검증).
+
+## 추가 — 모드별 cpuset 실측과 "다른 파드가 마스크 코어를 가져가는" 충돌 시험 (12-07, 워커 8 vCPU, 볼륨 없음)
+
+질문: cores=0 으로 바꾸면 IM 컨테이너의 cpuset 이 넓어지는가, kubelet 은 마스크를 아는가, 모르면 무슨 일이 생기는가.
+측정: `v2test/cpuset-snap.sh` (노드에서 읽기만 한다), 원본 로그 `v2test/results/cpuset-test.log`. Kyverno 정책이 켜진 채라 memory 는 2Gi 로 보인다.
+
+### 1. 모드별 cpuset (w1~w3 세 대 모두 같은 값)
+
+| | cores=2 | cores=0 + 마스크 `0x60` |
+|---|---|---|
+| QoS | Guaranteed (`cpu: 2` request=limit) | Burstable (`cpu: 375m` request 만) |
+| `cpu_manager_state` | `entries: {<파드 UID>: {instance-manager: "1-2"}}`, `defaultCpuSet: 0,3-7` | entries 없음, `defaultCpuSet: 0-7` |
+| 컨테이너 `cpuset.cpus.effective` | `1-2` | `0-7` |
+| 리액터 스레드 | `reactor_1`@1, `reactor_2`@2 | `reactor_5`@5, `reactor_6`@6 |
+| `dpdk-intr` 스레드 허용 범위 | `1` | `0-4,7` (cpuset 에서 리액터 코어를 뺀 나머지) |
+| 같은 컨테이너의 다른 프로세스 | `1-2` | `0-7` |
+
+- cores≠0 이면 Guaranteed 가 되고 kubelet 이 전용 코어를 `cpu_manager_state` 에 적는다. 그 코어는 공유 풀에서 빠진다.
+- cores=0 이면 kubelet 에는 기록이 없다. cpuset 은 공유 풀 전체이고, 리액터만 SPDK 가 스스로 마스크 코어에 고정한다.
+- SPDK 주 프로세스의 이름(comm)은 `spdk_tgt` 가 아니라 `reactor_N` 이다. `pgrep -x spdk_tgt` 로는 안 잡힌다(측정 스크립트가 처음에 이것 때문에 두 번 "없음" 을 냈다).
+
+### 2. 충돌: 다른 Guaranteed 파드가 5·6 을 전용으로 가져갈 때 (cores=0 + `0x60`, w1)
+
+`cpu: 6` 을 요청하는 Guaranteed 파드(`v2test/cpuset-taker.yaml`)를 w1 에 띄웠다. kubelet 은 이 파드에 `1-6` 을 줬다.
+
+| 단계 | 결과 |
+|---|---|
+| 파드가 뜬 직후, IM 은 그대로 | 공유 풀 `0,7`. IM 의 cpuset 이 `0,7` 로 줄었다. `reactor_5` 는 CPU 7, `reactor_6` 은 CPU 0 에서 돈다. **IM 재시작 없음, restartCount 0, 경고 이벤트 없음** |
+| 그 상태에서 IM 파드 삭제 → 재생성 | SPDK 가 `-c 0x60` 으로 시작하다 `EAL: Cannot set affinity` → `Failed to initialize DPDK`. InstanceManager CR 이 `starting` ↔ `error` 를 반복한다. 파드는 그동안 `1/1 Running` 으로 보이는 구간이 있다 |
+| 코어를 가져간 파드 삭제 | 공유 풀 `0-7` 로 복귀. 다음 재시도에서 IM `running` (106초) |
+
+즉 kubelet 은 마스크를 모르고, 마스크 코어를 다른 파드에게 내줄 수 있다. 이미 떠 있는 IM 은 조용히 다른 코어로 밀려나고(이름은 여전히 `reactor_5`), 그 뒤 재생성되는 IM 은 뜨지 못한다. 볼륨이 붙은 상태에서 리액터가 밀려났을 때의 I/O 영향은 보지 않았다(볼륨 없음).
+
+### 3. `reservedSystemCPUs` 에 마스크 코어를 넣으면 막히는가 (w1)
+
+w1 의 `/var/lib/kubelet/config.yaml` 에 `reservedSystemCPUs: "0,5-6"` 을 넣고 `cpu_manager_state` 를 지운 뒤 kubelet 을 재시작했다.
+
+- kubelet 로그: `Option --reserved-cpus is specified, it will overwrite the cpu setting in KubeReserved and SystemReserved` (systemReserved cpu 500m → 3), `Reserved CPUs not available for exclusive assignment reserved="0,5-6"`.
+- 노드 allocatable CPU 7500m → 5. IM 의 cpu request 도 375m → 250m (allocatable 의 5%).
+- `cpu: 4` Guaranteed 파드를 띄우니 `1-4` 를 받았다. 공유 풀 `0,5-7`. IM cpuset `0,5-7`, 리액터는 5·6 유지, `dpdk-intr` 는 `0,7`.
+- 그 상태에서 IM 파드 삭제 → 재생성: 71초 뒤 `running`, 리액터 5·6, SPDK 초기화 오류 0줄.
+
+막힌다. 대가는 allocatable CPU 감소이고, Burstable·BestEffort 파드는 여전히 5·6 에 올 수 있다(전용은 아니다). `strict-cpu-reservation` 옵션(1.35 부터 정식)은 예약 코어를 공유 풀에서도 빼므로 이 용도에는 켜면 안 된다(공식 문서 근거, 미실측).
+
+시험 뒤 w1 의 kubelet 설정과 마스크(`0x3`)는 원래대로 되돌렸다.
 
 ## 추가 — Kyverno 로 128Mi 를 실제로 고정할 수 있는가 (12-05 실측, 네임스페이스 `longhorn`)
 Longhorn 을 `longhorn-system` 에서 지우고 운영과 같은 네임스페이스 **`longhorn`** 으로 재설치(`longhorn_namespace`), Kyverno 1.20.0(차트 3.10.0)을 폐쇄망 미러로 설치(`kyverno.yml`). 정책은 `kyverno/role/templates/longhorn-im-resources.yaml.j2`.

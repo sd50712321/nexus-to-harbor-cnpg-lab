@@ -1,6 +1,6 @@
 # Rocky Linux 10 랩: Longhorn V2 instance-manager 128Mi 와 굳은 dm 재현 시험
 
-2026-12-04 ~ 12-06 에 한 실험의 정리입니다. [kubespray-cluster](../kubespray-cluster/) 의 Longhorn V2 시험은 맥북 위 Ubuntu 24.04(arm64) VM 에서 했는데, 실서버가 RHEL 계열이라 같은 계열의 x86_64 환경에서 다시 확인하려고 만든 랩입니다.
+2026-12-04 ~ 12-07 에 한 실험의 정리입니다. [kubespray-cluster](../kubespray-cluster/) 의 Longhorn V2 시험은 맥북 위 Ubuntu 24.04(arm64) VM 에서 했는데, 실서버가 RHEL 계열이라 같은 계열의 x86_64 환경에서 다시 확인하려고 만든 랩입니다.
 
 다룬 질문은 세 가지입니다.
 
@@ -68,6 +68,28 @@ CNPG 3 인스턴스(볼륨 3벌 복제, xfs)에 pgbench 부하를 건 채 V2 노
 
 시험 스크립트와 원본 로그는 [v2test/](v2test/) 에 있습니다.
 
+## 실험 3: 코어 지정 방식과 cpuset (12-07)
+
+상세는 [LONGHORN-IM-128MI.md](LONGHORN-IM-128MI.md) 의 12-07 절에 있습니다. 볼륨 없이 IM 만 놓고 봤습니다.
+
+| | 코어 수 2 | 코어 수 0 + 마스크 `0x60` |
+|---|---|---|
+| QoS | Guaranteed | Burstable |
+| kubelet 의 기록 | IM 에 전용 코어 1-2 | 없음 |
+| 컨테이너 cpuset | 1-2 | 0-7 (공유 풀 전체) |
+| 리액터 스레드 | 1, 2 | 5, 6 |
+
+**결과**
+
+- 코어 수를 0 으로 두고 마스크를 쓰면 cpuset 은 공유 풀 전체로 넓어지고, 리액터만 SPDK 가 스스로 마스크 코어에 고정합니다. kubelet 은 마스크를 모릅니다.
+- 그래서 다른 Guaranteed 파드가 마스크 코어를 전용으로 받을 수 있습니다. 그 순간 이미 떠 있던 IM 은 재시작이나 경고 없이 리액터가 다른 코어로 밀려났습니다. 그 뒤 재생성된 IM 은 `EAL: Cannot set affinity` 로 SPDK 초기화에 실패했습니다.
+- kubelet 의 `reservedSystemCPUs` 에 마스크 코어를 넣으면 막힙니다. 전용 배정에서 그 코어가 빠지고, IM 은 재생성돼도 마스크 코어에서 떴습니다. 대신 노드의 allocatable CPU 가 줄고, Burstable 파드는 여전히 그 코어에 올 수 있습니다.
+
+**시험하지 못한 것**
+
+- 볼륨이 붙은 상태에서 리액터가 밀려나거나 IM 이 못 뜰 때의 I/O 영향
+- `strict-cpu-reservation` 옵션을 켠 경우 (공식 문서로만 확인)
+
 ## 시행착오
 
 [TROUBLESHOOTING.md](TROUBLESHOOTING.md) 에 증상, 좁힌 과정, 원인, 조치 순서로 12건을 적었습니다. 클러스터가 뜨기까지 플레이북을 8번 돌렸습니다. 다른 곳에서도 그대로 걸릴 만한 것만 추리면 이렇습니다.
@@ -89,10 +111,10 @@ P8 은 RHEL 10 계열에 Cilium 이나 kube-proxy 를 올릴 때 누구나 만�
 
 | 경로 | 내용 |
 |---|---|
-| [LONGHORN-IM-128MI.md](LONGHORN-IM-128MI.md) | 128Mi 의 출처, 모드별 실측, Kyverno 실측, 업스트림 이슈 |
+| [LONGHORN-IM-128MI.md](LONGHORN-IM-128MI.md) | 128Mi 의 출처, 모드별 실측, Kyverno 실측, 업스트림 이슈, 결론의 근거 수준, cpuset 충돌 시험 |
 | [V2-STUCK-DM-REPRO.md](V2-STUCK-DM-REPRO.md) | drain 순환 시험 2회의 구성과 결과 |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | 시행착오 P1~P12 |
 | [kyverno/](kyverno/) | Kyverno 설치 플레이북과 IM 메모리 정책 템플릿 (Ansible 역할, 변수는 랩의 group_vars 에 있어 단독으로는 돌지 않음) |
-| [v2test/](v2test/) | StorageClass, CNPG Cluster, pgbench, 감시·drain 스크립트, 결과 로그 |
+| [v2test/](v2test/) | StorageClass, CNPG Cluster, pgbench, 감시·drain 스크립트, cpuset 측정 스크립트(`cpuset-snap.sh`, `lh-set.sh`, `cpuset-taker.yaml`), 결과 로그 |
 
 문서 안의 `cluster.yml`, `longhorn.yml`, `roles/...` 같은 경로는 랩의 Ansible 트리를 가리키며, 이 저장소에는 올리지 않았습니다.
