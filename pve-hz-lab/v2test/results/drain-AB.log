@@ -1,0 +1,125 @@
+== 03:44:56 [A r1] drain w1
+  03:44:56 vol: 744d1b27:attached/healthy@w1 9d91164b:attached/healthy@w3 a2ee649d:attached/healthy@w2 
+  03:44:56 pg: ready=3 primary=pg-prod-3 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  03:44:56 tps: 03:43:48 start
+  03:45:19 drain rc=0 (23s) error when evicting pods/"instance-manager-0daf56dc7e72479d4a34dc78a7ce978c" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget. error when evicting pods/"instance-manager-0daf56dc7e72479d4a34dc78a7ce978c" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget. 
+  03:46:19 vol: 744d1b27:detached/unknown@6m44s 9d91164b:attached/degraded@w3 a2ee649d:attached/degraded@w2 
+  03:46:19 pg: ready=2 primary=pg-prod-3 | pg-prod-1:Pending@<none> pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  03:46:20 tps: 03:43:48 start
+  03:46:20 uncordon w1
+  03:48:32 healthy wait 132s
+  03:48:32 vol: 744d1b27:attached/healthy@w1 9d91164b:attached/healthy@w3 a2ee649d:attached/healthy@w2 
+  03:48:32 pg: ready=3 primary=pg-prod-3 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  03:48:33 tps: 03:43:48 start
+== 03:48:33 [A r1] drain w2
+  03:48:33 vol: 744d1b27:attached/healthy@w1 9d91164b:attached/healthy@w3 a2ee649d:attached/healthy@w2 
+  03:48:33 pg: ready=3 primary=pg-prod-3 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  03:48:33 tps: 03:43:48 start
+  03:49:02 drain rc=0 (28s) error when evicting pods/"instance-manager-ca6e57d68f16c56124d47e22bcff95e6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget. error when evicting pods/"instance-manager-ca6e57d68f16c56124d47e22bcff95e6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget. 
+  03:50:02 vol: 744d1b27:attached/degraded@w1 9d91164b:attached/degraded@w3 a2ee649d:detached/unknown@8m53s 
+  03:50:02 pg: ready=2 primary=pg-prod-2 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Pending@<none> pgbench-c46896c6d-cjrw9:Running@w5 
+  03:50:02 tps: 03:48:56 start
+  03:50:03 uncordon w2
+  03:52:05 healthy wait 122s
+  03:52:05 vol: 744d1b27:attached/healthy@w1 9d91164b:attached/healthy@w3 a2ee649d:attached/healthy@w2 
+  03:52:05 pg: ready=3 primary=pg-prod-2 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  03:52:06 tps: 03:48:56 start
+== 03:52:06 [A r1] drain w3
+  03:52:06 vol: 744d1b27:attached/healthy@w1 9d91164b:attached/healthy@w3 a2ee649d:attached/healthy@w2 
+  03:52:06 pg: ready=3 primary=pg-prod-2 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  03:52:06 tps: 03:48:56 start
+  03:52:38 drain rc=0 (32s) error when evicting pods/"instance-manager-d21c3f6d34c19fb1314f88727d72f3d6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget. error when evicting pods/"instance-manager-d21c3f6d34c19fb1314f88727d72f3d6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget. 
+  03:53:38 vol: 744d1b27:attached/degraded@w1 9d91164b:detached/unknown@13m a2ee649d:attached/degraded@w2 
+  03:53:38 pg: ready=2 primary=pg-prod-3 | pg-prod-1:Running@w1 pg-prod-2:Pending@<none> pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  03:53:39 tps: 03:52:26 start
+  03:53:39 uncordon w3
+  03:56:12 healthy wait 153s
+  03:56:12 vol: 744d1b27:attached/healthy@w1 9d91164b:attached/healthy@w3 a2ee649d:attached/healthy@w2 
+  03:56:13 pg: ready=3 primary=pg-prod-3 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  03:56:13 tps: 03:52:26 start
+== 03:56:13 [A] 끝. 회복 대기
+  03:56:13 최종 healthy 까지 0s
+  03:56:13 vol: 744d1b27:attached/healthy@w1 9d91164b:attached/healthy@w3 a2ee649d:attached/healthy@w2 
+  03:56:14 pg: ready=3 primary=pg-prod-3 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  03:56:14 tps: 03:52:26 start
+  멈춘 파드: 
+== 03:56:14 [B r1] drain w1
+  03:56:14 vol: 744d1b27:attached/healthy@w1 9d91164b:attached/healthy@w3 a2ee649d:attached/healthy@w2 
+  03:56:14 pg: ready=3 primary=pg-prod-3 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  03:56:15 tps: 03:52:26 start
+  03:56:44 drain rc=0 (29s) error when evicting pods/"instance-manager-0daf56dc7e72479d4a34dc78a7ce978c" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget. error when evicting pods/"instance-manager-0daf56dc7e72479d4a34dc78a7ce978c" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget. 
+  03:57:44 vol: 744d1b27:detached/unknown@18m 9d91164b:attached/degraded@w3 a2ee649d:attached/degraded@w2 
+  03:57:44 pg: ready=2 primary=pg-prod-3 | pg-prod-1:Pending@<none> pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  03:57:44 tps: 03:52:26 start
+  03:57:45 uncordon w1
+  03:58:30 vol: 744d1b27:attached/degraded@w1 9d91164b:attached/degraded@w3 a2ee649d:attached/degraded@w2 
+  03:58:30 pg: ready=3 primary=pg-prod-3 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  03:58:30 tps: 03:52:26 start
+== 03:58:30 [B r1] drain w2
+  03:58:30 vol: 744d1b27:attached/degraded@w1 9d91164b:attached/degraded@w3 a2ee649d:attached/degraded@w2 
+  03:58:31 pg: ready=3 primary=pg-prod-3 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  03:58:31 tps: 03:52:26 start
+  03:59:54 drain rc=0 (83s) error when evicting pods/"instance-manager-ca6e57d68f16c56124d47e22bcff95e6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget. error when evicting pods/"instance-manager-ca6e57d68f16c56124d47e22bcff95e6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget. 
+  04:00:54 vol: 744d1b27:attached/degraded@w1 9d91164b:attached/degraded@w3 a2ee649d:detached/unknown@19m 
+  04:00:54 pg: ready=2 primary=pg-prod-2 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Pending@<none> pgbench-c46896c6d-cjrw9:Running@w5 
+  04:00:55 tps: 03:58:50 start
+  04:00:55 uncordon w2
+  04:01:40 vol: 744d1b27:attached/degraded@w1 9d91164b:attached/degraded@w3 a2ee649d:attaching/unknown@20m 
+  04:01:40 pg: ready=2 primary=pg-prod-2 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Init:0/1@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  04:01:41 tps: 03:58:50 start
+== 04:01:41 [B r1] drain w3
+  04:01:41 vol: 744d1b27:attached/degraded@w1 9d91164b:attached/degraded@w3 a2ee649d:attaching/unknown@20m 
+  04:01:41 pg: ready=2 primary=pg-prod-2 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Init:0/1@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  04:01:41 tps: 03:58:50 start
+  04:05:45 drain rc=1 (243s) error: unable to drain node "w3" due to error: error when evicting pods/"instance-manager-d21c3f6d34c19fb1314f88727d72f3d6" -n "longhorn": global timeout reached: 4m0s, continuing command... error when evicting pods/"instance-manager-d21c3f6d34c19fb1314f88727d72f3d6" -n "longhorn": global timeout reached: 4m0s 
+  04:06:45 vol: 744d1b27:attached/degraded@w1 9d91164b:detached/unknown@26m a2ee649d:attached/healthy@w2 
+  04:06:45 pg: ready=2 primary=pg-prod-1 | pg-prod-1:Running@w1 pg-prod-2:Pending@<none> pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  04:06:45 tps: 04:02:00 start
+  04:06:46 uncordon w3
+  04:07:31 vol: 744d1b27:attached/degraded@w1 9d91164b:attached/degraded@w3 a2ee649d:attached/healthy@w2 
+  04:07:31 pg: ready=3 primary=pg-prod-1 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  04:07:31 tps: 04:02:00 start
+== 04:07:31 [B r2] drain w1
+  04:07:31 vol: 744d1b27:attached/degraded@w1 9d91164b:attached/degraded@w3 a2ee649d:attached/healthy@w2 
+  04:07:32 pg: ready=3 primary=pg-prod-1 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  04:07:32 tps: 04:02:00 start
+  04:10:17 drain rc=0 (165s) error when evicting pods/"instance-manager-0daf56dc7e72479d4a34dc78a7ce978c" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget. error when evicting pods/"instance-manager-0daf56dc7e72479d4a34dc78a7ce978c" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget. 
+  04:11:17 vol: 744d1b27:detached/unknown@31m 9d91164b:attached/degraded@w3 a2ee649d:attached/degraded@w2 
+  04:11:17 pg: ready=2 primary=pg-prod-3 | pg-prod-1:Pending@<none> pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  04:11:18 tps: 04:08:01 start
+  04:11:18 uncordon w1
+  04:12:03 vol: 744d1b27:attached/degraded@w1 9d91164b:attached/degraded@w3 a2ee649d:attached/degraded@w2 
+  04:12:03 pg: ready=3 primary=pg-prod-3 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  04:12:04 tps: 04:08:01 start
+== 04:12:04 [B r2] drain w2
+  04:12:04 vol: 744d1b27:attached/degraded@w1 9d91164b:attached/degraded@w3 a2ee649d:attached/degraded@w2 
+  04:12:04 pg: ready=3 primary=pg-prod-3 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  04:12:04 tps: 04:08:01 start
+  04:12:59 drain rc=0 (54s) error when evicting pods/"instance-manager-ca6e57d68f16c56124d47e22bcff95e6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget. error when evicting pods/"instance-manager-ca6e57d68f16c56124d47e22bcff95e6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget. 
+  04:13:59 vol: 744d1b27:attached/degraded@w1 9d91164b:attached/degraded@w3 a2ee649d:detached/unknown@32m 
+  04:13:59 pg: ready=2 primary=pg-prod-2 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Pending@<none> pgbench-c46896c6d-cjrw9:Running@w5 
+  04:14:00 tps: 04:12:24 start
+  04:14:00 uncordon w2
+  04:14:45 vol: 744d1b27:attached/degraded@w1 9d91164b:attached/degraded@w3 a2ee649d:attached/degraded@w2 
+  04:14:45 pg: ready=2 primary=pg-prod-2 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  04:14:45 tps: 04:12:24 start
+== 04:14:46 [B r2] drain w3
+  04:14:46 vol: 744d1b27:attached/degraded@w1 9d91164b:attached/degraded@w3 a2ee649d:attached/degraded@w2 
+  04:14:46 pg: ready=2 primary=pg-prod-2 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  04:14:46 tps: 04:12:24 start
+  04:18:49 drain rc=1 (242s) error: unable to drain node "w3" due to error: error when evicting pods/"instance-manager-d21c3f6d34c19fb1314f88727d72f3d6" -n "longhorn": global timeout reached: 4m0s, continuing command... error when evicting pods/"instance-manager-d21c3f6d34c19fb1314f88727d72f3d6" -n "longhorn": global timeout reached: 4m0s 
+  04:19:49 vol: 744d1b27:attached/degraded@w1 9d91164b:detached/unknown@39m a2ee649d:attached/healthy@w2 
+  04:19:50 pg: ready=2 primary=pg-prod-1 | pg-prod-1:Running@w1 pg-prod-2:Pending@<none> pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  04:19:50 tps: 04:15:12 start
+  04:19:51 uncordon w3
+  04:20:36 vol: 744d1b27:attached/degraded@w1 9d91164b:attached/degraded@w3 a2ee649d:attached/healthy@w2 
+  04:20:36 pg: ready=3 primary=pg-prod-1 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  04:20:37 tps: 04:15:12 start
+== 04:20:37 [B] 끝. 회복 대기
+  04:21:18 최종 healthy 까지 41s
+  04:21:18 vol: 744d1b27:attached/healthy@w1 9d91164b:attached/healthy@w3 a2ee649d:attached/healthy@w2 
+  04:21:18 pg: ready=3 primary=pg-prod-1 | pg-prod-1:Running@w1 pg-prod-2:Running@w3 pg-prod-3:Running@w2 pgbench-c46896c6d-cjrw9:Running@w5 
+  04:21:18 tps: 04:15:12 start
+  멈춘 파드: 
+
+[exited with code 0]

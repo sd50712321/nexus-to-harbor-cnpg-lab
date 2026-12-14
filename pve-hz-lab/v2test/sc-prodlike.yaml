@@ -1,0 +1,17 @@
+# 실서버와 같은 값의 StorageClass (kubespray-lab v2test/sc-prodlike.yaml 에서 가져옴).
+# 차이: 랩 디스크 태그가 v2 라 diskSelector 를 v2 로, 노드 태그는 없어 nodeSelector 는 뺐다.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata: {name: pgtest-v2}
+provisioner: driver.longhorn.io
+allowVolumeExpansion: true
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
+parameters:
+  dataEngine: v2
+  numberOfReplicas: "3"
+  dataLocality: best-effort
+  diskSelector: v2
+  fsType: xfs
+  staleReplicaTimeout: "30"
+  unmapMarkSnapChainRemoved: ignored

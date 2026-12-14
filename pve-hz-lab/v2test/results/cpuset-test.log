@@ -1,0 +1,323 @@
+##### S0 설치 직후 (cores=0, 기본 마스크 0x3)  2026-12-07T00:16:37Z
+data-engine-number-of-cpu-cores   {"v2":"0"}
+data-engine-cpu-mask              {"v2":"0x3"}
+instance-manager-0daf56dc7e72479d4a34dc78a7ce978c   w1    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-ca6e57d68f16c56124d47e22bcff95e6   w2    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-d21c3f6d34c19fb1314f88727d72f3d6   w3    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+--- w1
+cpu_manager_state: {"policyName":"static","defaultCpuSet":"0-7","checksum":14413152}
+spdk_tgt pid=5078  Cpus_allowed_list=0
+cgroup cpuset.cpus.effective=0-7  cpuset.cpus=0-7
+threads (tid allowed last_cpu comm):
+      1   5081 2-7 5 dpdk-intr
+      1   5078 0 0 reactor_0
+      1   5082 1 1 reactor_1
+same-container other processes:
+  5054 0-7 tini
+  5067 0-7 instance-manage
+  5079 0-7 tee
+  5085 0-7 exec-logrotate
+  5086 0-7 longhorn-instan
+  5087 0-7 tee
+  5089 0-7 sleep
+##### S1 cores=2 (Guaranteed, kubelet 전용 배정)  2026-12-07T00:23:58Z
+data-engine-number-of-cpu-cores   {"v2":"2"}
+data-engine-cpu-mask              {"v2":"0x3"}
+instance-manager-0daf56dc7e72479d4a34dc78a7ce978c   w1    Running   Guaranteed   map[cpu:2 hugepages-2Mi:2Gi memory:2Gi]   map[cpu:2 hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-ca6e57d68f16c56124d47e22bcff95e6   w2    Running   Guaranteed   map[cpu:2 hugepages-2Mi:2Gi memory:2Gi]   map[cpu:2 hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-d21c3f6d34c19fb1314f88727d72f3d6   w3    Running   Guaranteed   map[cpu:2 hugepages-2Mi:2Gi memory:2Gi]   map[cpu:2 hugepages-2Mi:2Gi memory:2Gi]   0
+--- w1
+cpu_manager_state: {"policyName":"static","defaultCpuSet":"0,3-7","entries":{"77da35bd-eeb5-4fa0-ab0e-7cd005da2476":{"instance-manager":"1-2"}},"checksum":647423902}
+spdk_tgt pid=12858  Cpus_allowed_list=1
+cgroup cpuset.cpus.effective=1-2  cpuset.cpus=1-2
+threads (tid allowed last_cpu comm):
+      1   12861 1 1 dpdk-intr
+      1   12858 1 1 reactor_1
+      1   12886 2 2 reactor_2
+same-container other processes:
+  12819 1-2 tini
+  12831 1-2 instance-manage
+  12859 1-2 tee
+  12889 1-2 exec-logrotate
+  12891 1-2 longhorn-instan
+  12892 1-2 tee
+  12897 1-2 sleep
+--- w2
+cpu_manager_state: {"policyName":"static","defaultCpuSet":"0,3-7","entries":{"c7cd72e3-c513-4842-8c0c-0d8c4f5d4808":{"instance-manager":"1-2"}},"checksum":327611102}
+spdk_tgt pid=12442  Cpus_allowed_list=1
+cgroup cpuset.cpus.effective=1-2  cpuset.cpus=1-2
+threads (tid allowed last_cpu comm):
+      1   12445 1 1 dpdk-intr
+      1   12442 1 1 reactor_1
+      1   12446 2 2 reactor_2
+same-container other processes:
+  12404 1-2 tini
+  12415 1-2 instance-manage
+  12443 1-2 tee
+  12450 1-2 exec-logrotate
+  12451 1-2 longhorn-instan
+  12452 1-2 tee
+  12458 1-2 sleep
+--- w3
+cpu_manager_state: {"policyName":"static","defaultCpuSet":"0,3-7","entries":{"a9d8861b-d797-4593-8fa9-0eae92f5ef67":{"instance-manager":"1-2"}},"checksum":273194358}
+spdk_tgt pid=12624  Cpus_allowed_list=1
+cgroup cpuset.cpus.effective=1-2  cpuset.cpus=1-2
+threads (tid allowed last_cpu comm):
+      1   12627 1 1 dpdk-intr
+      1   12624 1 1 reactor_1
+      1   12628 2 2 reactor_2
+same-container other processes:
+  12586 1-2 tini
+  12597 1-2 instance-manage
+  12625 1-2 tee
+  12632 1-2 exec-logrotate
+  12633 1-2 longhorn-instan
+  12634 1-2 tee
+  12637 1-2 sleep
+##### S2 cores=0 + 마스크 0x60 (CPU 5,6)  2026-12-07T00:25:19Z
+data-engine-number-of-cpu-cores   {"v2":"0"}
+data-engine-cpu-mask              {"v2":"0x60"}
+instance-manager-0daf56dc7e72479d4a34dc78a7ce978c   w1    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-ca6e57d68f16c56124d47e22bcff95e6   w2    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-d21c3f6d34c19fb1314f88727d72f3d6   w3    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+--- w1
+cpu_manager_state: {"policyName":"static","defaultCpuSet":"0-7","checksum":14413152}
+spdk_tgt pid=14816  Cpus_allowed_list=5
+cgroup cpuset.cpus.effective=0-7  cpuset.cpus=0-7
+threads (tid allowed last_cpu comm):
+      1   14819 0-4,7 7 dpdk-intr
+      1   14816 5 5 reactor_5
+      1   14820 6 6 reactor_6
+same-container other processes:
+  14793 0-7 tini
+  14805 0-7 instance-manage
+  14817 0-7 tee
+  14823 0-7 exec-logrotate
+  14825 0-7 longhorn-instan
+  14826 0-7 tee
+  14832 0-7 sleep
+--- w2
+cpu_manager_state: {"policyName":"static","defaultCpuSet":"0-7","checksum":14413152}
+spdk_tgt pid=14272  Cpus_allowed_list=5
+cgroup cpuset.cpus.effective=0-7  cpuset.cpus=0-7
+threads (tid allowed last_cpu comm):
+      1   14275 0-4,7 7 dpdk-intr
+      1   14272 5 5 reactor_5
+      1   14276 6 6 reactor_6
+same-container other processes:
+  14249 0-7 tini
+  14261 0-7 instance-manage
+  14273 0-7 tee
+  14285 0-7 exec-logrotate
+  14287 0-7 longhorn-instan
+  14288 0-7 tee
+  14295 0-7 sleep
+--- w3
+cpu_manager_state: {"policyName":"static","defaultCpuSet":"0-7","checksum":14413152}
+spdk_tgt pid=14482  Cpus_allowed_list=5
+cgroup cpuset.cpus.effective=0-7  cpuset.cpus=0-7
+threads (tid allowed last_cpu comm):
+      1   14485 0-4,7 1 dpdk-intr
+      1   14482 5 5 reactor_5
+      1   14486 6 6 reactor_6
+same-container other processes:
+  14459 0-7 tini
+  14471 0-7 instance-manage
+  14483 0-7 tee
+  14489 0-7 exec-logrotate
+  14491 0-7 longhorn-instan
+  14492 0-7 tee
+  14498 0-7 sleep
+##### S3-1 다른 Guaranteed 파드(cpu 6)가 w1 에 뜬 뒤 (IM 은 그대로 둠)  2026-12-07T00:26:19Z
+data-engine-number-of-cpu-cores   {"v2":"0"}
+data-engine-cpu-mask              {"v2":"0x60"}
+instance-manager-0daf56dc7e72479d4a34dc78a7ce978c   w1    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-ca6e57d68f16c56124d47e22bcff95e6   w2    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-d21c3f6d34c19fb1314f88727d72f3d6   w3    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+--- w1
+cpu_manager_state: {"policyName":"static","defaultCpuSet":"0,7","entries":{"b98e3c3a-a909-45e3-8623-161de0ca3a8d":{"pause":"1-6"}},"checksum":1238149019}
+spdk_tgt pid=14816  Cpus_allowed_list=0,7
+cgroup cpuset.cpus.effective=0,7  cpuset.cpus=0,7
+threads (tid allowed last_cpu comm):
+      1   14819 0,7 7 dpdk-intr
+      1   14816 0,7 7 reactor_5
+      1   14820 0,7 0 reactor_6
+same-container other processes:
+  14793 0,7 tini
+  14805 0,7 instance-manage
+  14817 0,7 tee
+  14823 0,7 exec-logrotate
+  14825 0,7 longhorn-instan
+  14826 0,7 tee
+  14832 0,7 sleep
+##### S3-2 다른 Guaranteed 파드(cpu 6)가 w1 에 뜬 뒤 (IM 은 그대로 둠)  2026-12-07T00:27:03Z
+data-engine-number-of-cpu-cores   {"v2":"0"}
+data-engine-cpu-mask              {"v2":"0x60"}
+instance-manager-0daf56dc7e72479d4a34dc78a7ce978c   w1    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-ca6e57d68f16c56124d47e22bcff95e6   w2    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-d21c3f6d34c19fb1314f88727d72f3d6   w3    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+--- w1
+cpu_manager_state: {"policyName":"static","defaultCpuSet":"0,7","entries":{"b98e3c3a-a909-45e3-8623-161de0ca3a8d":{"pause":"1-6"}},"checksum":1238149019}
+spdk_tgt pid=14816  Cpus_allowed_list=0,7
+cgroup cpuset.cpus.effective=0,7  cpuset.cpus=0,7
+threads (tid allowed last_cpu comm):
+      1   14819 0,7 7 dpdk-intr
+      1   14816 0,7 7 reactor_5
+      1   14820 0,7 0 reactor_6
+same-container other processes:
+  14793 0,7 tini
+  14805 0,7 instance-manage
+  14817 0,7 tee
+  14823 0,7 exec-logrotate
+  14825 0,7 longhorn-instan
+  14826 0,7 tee
+  14832 0,7 sleep
+##### S3-3 그 상태에서 w1 IM 파드 삭제 → 재생성 뒤  2026-12-07T00:28:41Z
+data-engine-number-of-cpu-cores   {"v2":"0"}
+data-engine-cpu-mask              {"v2":"0x60"}
+instance-manager-0daf56dc7e72479d4a34dc78a7ce978c   w1    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-ca6e57d68f16c56124d47e22bcff95e6   w2    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-d21c3f6d34c19fb1314f88727d72f3d6   w3    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+--- w1
+cpu_manager_state: {"policyName":"static","defaultCpuSet":"0,7","entries":{"b98e3c3a-a909-45e3-8623-161de0ca3a8d":{"pause":"1-6"}},"checksum":1238149019}
+SPDK 프로세스 없음 (노드에서 ps 로 따로 확인. 아래 로그 참고)
+##### S3-3 로그 (w1 IM, 마스크 0x60 인데 cpuset 은 0,7)
+      1 EAL: 	Use '-l <corelist>' or '--lcores=<corelist>' option instead
+      1 EAL: '-c <coremask>' option is deprecated, and will be removed in a future release
+      1 EAL: Cannot set affinity
+      1 [2026-12-07 00:28:37.017001] app.c: 557:app_setup_env: *ERROR*: Unable to initialize SPDK env
+      1 [2026-12-07 00:28:37.016907] init.c: 798:spdk_env_init: *ERROR*: Failed to initialize DPDK
+      1 [2026-12-07 00:28:36.639925] [ DPDK EAL parameters: spdk_tgt --no-shconf -c 0x60 -m 2048 --huge-unlink --no-telemetry --log-level=lib.eal:6 --log-level=lib.cryptodev:5 --log-level=lib.power:5 --log-le
+--- 60초 뒤 상태
+instance-manager-ca6e57d68f16c56124d47e22bcff95e6   1/1   Running   0     4m50s
+instance-manager-d21c3f6d34c19fb1314f88727d72f3d6   1/1   Running   0     4m54s
+instance-manager-0daf56dc7e72479d4a34dc78a7ce978c   w1    error
+instance-manager-ca6e57d68f16c56124d47e22bcff95e6   w2    running
+instance-manager-d21c3f6d34c19fb1314f88727d72f3d6   w3    running
+w1    True   true   True   14m
+w2    True   true   True   14m
+w3    True   true   True   13m
+0
+##### S3-4 taker 가 있는 채로 IM 재시도 관찰 (90초)
+0s error pod=[]
+15s error pod=[]
+30s error pod=[]
+45s starting pod=[1/1 Running 8s]
+60s starting pod=[1/1 Running 24s]
+76s starting pod=[1/1 Running 39s]
+##### S3-5 taker 삭제 뒤 회복 관찰
+pod "cpu-taker" deleted from default namespace
+0s starting
+15s error
+30s error
+45s error
+60s error
+75s starting
+91s starting
+106s running
+##### S3-6 taker 삭제 뒤  2026-12-07T00:33:40Z
+data-engine-number-of-cpu-cores   {"v2":"0"}
+data-engine-cpu-mask              {"v2":"0x60"}
+instance-manager-0daf56dc7e72479d4a34dc78a7ce978c   w1    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-ca6e57d68f16c56124d47e22bcff95e6   w2    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-d21c3f6d34c19fb1314f88727d72f3d6   w3    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+--- w1
+cpu_manager_state: {"policyName":"static","defaultCpuSet":"0-7","checksum":14413152}
+(측정 누락: 스냅 스크립트가 프로세스를 이름 spdk_tgt 로 찾았는데 실제 이름은 reactor_N 이다. 이후 수정)
+##### S3-7 taker 삭제 뒤 (재확인)  2026-12-07T00:34:00Z
+data-engine-number-of-cpu-cores   {"v2":"0"}
+data-engine-cpu-mask              {"v2":"0x60"}
+instance-manager-0daf56dc7e72479d4a34dc78a7ce978c   w1    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-ca6e57d68f16c56124d47e22bcff95e6   w2    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-d21c3f6d34c19fb1314f88727d72f3d6   w3    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+--- w1
+cpu_manager_state: {"policyName":"static","defaultCpuSet":"0-7","checksum":14413152}
+(측정 누락: 스냅 스크립트가 프로세스를 이름 spdk_tgt 로 찾았는데 실제 이름은 reactor_N 이다. 이후 수정)
+##### S4-0 w1 kubelet 에 reservedSystemCPUs: "0,5-6" 추가
+reservedSystemCPUs: "0,5-6"
+active
+{"policyName":"static","defaultCpuSet":"0-7","checksum":14413152}
+Dec 07 00:34:13 w1 kubelet[23125]: I1207 00:34:13.540062   23125 server.go:795] "Option --reserved-cpus is specified, it will overwrite the cpu setting in KubeReserved and SystemReserved" kubeReserved=null systemReserved={"cpu":"500m"}
+Dec 07 00:34:13 w1 kubelet[23125]: I1207 00:34:13.540080   23125 server.go:803] "After cpu setting is overwritten" kubeReserved=null systemReserved={"cpu":"3"}
+Dec 07 00:34:13 w1 kubelet[23125]: I1207 00:34:13.540273   23125 container_manager_linux.go:275] "Creating Container Manager object based on Node Config" nodeConfig={"NodeName":"w1","RuntimeCgroupsName":"","SystemCgroupsName":"","KubeletCgroupsName":"","Kubele
+Dec 07 00:34:13 w1 kubelet[23125]: I1207 00:34:13.540716   23125 policy_static.go:182] "Reserved CPUs not available for exclusive assignment" reservedSize=3 reserved="0,5-6" reservedPhysicalCPUs="0,5-6"
+Dec 07 00:34:13 w1 kubelet[23125]: I1207 00:34:13.811407   23125 cpu_manager.go:221] "Starting CPU manager" policy="static"
+True allocatable.cpu=5
+##### S4-1 reservedSystemCPUs=0,5-6 적용 뒤 (taker 없음)  2026-12-07T00:35:52Z
+data-engine-number-of-cpu-cores   {"v2":"0"}
+data-engine-cpu-mask              {"v2":"0x60"}
+instance-manager-0daf56dc7e72479d4a34dc78a7ce978c   w1    Running   Burstable   map[cpu:250m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-ca6e57d68f16c56124d47e22bcff95e6   w2    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-d21c3f6d34c19fb1314f88727d72f3d6   w3    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+--- w1
+cpu_manager_state: {"policyName":"static","defaultCpuSet":"0-7","checksum":14413152}
+spdk_tgt pid=24089  Cpus_allowed_list=5
+cgroup cpuset.cpus.effective=0-7  cpuset.cpus=0-7
+threads (tid allowed last_cpu comm):
+      1   24092 0-4,7 0 dpdk-intr
+      1   24089 5 5 reactor_5
+      1   24093 6 6 reactor_6
+same-container other processes:
+  24066 0-7 tini
+  24078 0-7 instance-manage
+  24090 0-7 tee
+  24125 0-7 exec-logrotate
+  24126 0-7 longhorn-instan
+  24128 0-7 tee
+  24134 0-7 sleep
+pod/cpu-taker created
+pod/cpu-taker condition met
+##### S4-2 Guaranteed 파드(cpu 4) 가 w1 에 뜬 뒤  2026-12-07T00:36:07Z
+data-engine-number-of-cpu-cores   {"v2":"0"}
+data-engine-cpu-mask              {"v2":"0x60"}
+instance-manager-0daf56dc7e72479d4a34dc78a7ce978c   w1    Running   Burstable   map[cpu:250m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-ca6e57d68f16c56124d47e22bcff95e6   w2    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-d21c3f6d34c19fb1314f88727d72f3d6   w3    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+--- w1
+cpu_manager_state: {"policyName":"static","defaultCpuSet":"0,5-7","entries":{"0ab1cdda-c1c5-4e1a-b7b9-88dd3fcba38f":{"pause":"1-4"}},"checksum":1845536990}
+spdk_tgt pid=24089  Cpus_allowed_list=5
+cgroup cpuset.cpus.effective=0,5-7  cpuset.cpus=0,5-7
+threads (tid allowed last_cpu comm):
+      1   24092 0,7 0 dpdk-intr
+      1   24089 5 5 reactor_5
+      1   24093 6 6 reactor_6
+same-container other processes:
+  24066 0,5-7 tini
+  24078 0,5-7 instance-manage
+  24090 0,5-7 tee
+  24125 0,5-7 exec-logrotate
+  24126 0,5-7 longhorn-instan
+  24128 0,5-7 tee
+  24134 0,5-7 sleep
+##### S4-3 그 상태에서 w1 IM 파드 삭제 → 재생성
+pod "instance-manager-0daf56dc7e72479d4a34dc78a7ce978c" deleted from longhorn namespace
+10s error
+20s error
+30s error
+41s starting
+51s starting
+61s starting
+71s running
+SPDK 초기화 오류 줄 수: 0
+##### S4-4 재생성 뒤  2026-12-07T00:37:39Z
+data-engine-number-of-cpu-cores   {"v2":"0"}
+data-engine-cpu-mask              {"v2":"0x60"}
+instance-manager-0daf56dc7e72479d4a34dc78a7ce978c   w1    Running   Burstable   map[cpu:250m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-ca6e57d68f16c56124d47e22bcff95e6   w2    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+instance-manager-d21c3f6d34c19fb1314f88727d72f3d6   w3    Running   Burstable   map[cpu:375m hugepages-2Mi:2Gi memory:2Gi]   map[hugepages-2Mi:2Gi memory:2Gi]   0
+--- w1
+cpu_manager_state: {"policyName":"static","defaultCpuSet":"0,5-7","entries":{"0ab1cdda-c1c5-4e1a-b7b9-88dd3fcba38f":{"pause":"1-4"}},"checksum":1845536990}
+spdk_tgt pid=26419  Cpus_allowed_list=5
+cgroup cpuset.cpus.effective=0,5-7  cpuset.cpus=0,5-7
+threads (tid allowed last_cpu comm):
+      1   26422 0,7 0 dpdk-intr
+      1   26419 5 5 reactor_5
+      1   26423 6 6 reactor_6
+same-container other processes:
+  26396 0,5-7 tini
+  26408 0,5-7 instance-manage
+  26420 0,5-7 tee
+  26451 0,5-7 exec-logrotate
+  26453 0,5-7 longhorn-instan
+  26454 0,5-7 tee
+  26460 0,5-7 sleep
