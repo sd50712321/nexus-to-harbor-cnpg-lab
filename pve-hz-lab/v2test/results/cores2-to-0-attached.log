@@ -1,0 +1,137 @@
+##### 00:26:30 A. 볼륨 3개 attached 상태에서 cores 0 -> 2, 마스크 0x18 -> 0x60
+setting.longhorn.io/data-engine-number-of-cpu-cores patched
+setting.longhorn.io/data-engine-cpu-mask patched
+NAME                              VALUE           APPLIED
+data-engine-number-of-cpu-cores   {"v2":"2"}      true
+data-engine-cpu-mask              {"v2":"0x60"}   true
+w1    Running   Burstable   2026-12-07T01:12:03Z
+w2    Running   Burstable   2026-12-07T03:18:00Z
+w3    Running   Burstable   2026-12-08T00:19:45Z
+  w1 -m 0x60 reactors:  5 reactor_5, 6 reactor_6
+  w2 -m 0x60 reactors:  5 reactor_5, 6 reactor_6
+  w3 -m 0x18 reactors:  3 reactor_3, 4 reactor_4
+##### 00:28:32 [w1] 설정: {"v2":"2"} {"v2":"0x60"}
+  00:28:37 im=running qos=Burstable vols=[attached/healthy@w3 attached/healthy@w1 attached/healthy@w2 ] pg=3/3 primary=pg-prod-1 reactors=[ 5 reactor_5, 6 reactor_6] spdk=[-m 0x60] tps=[00:22:15 start]
+error when evicting pods/"instance-manager-0daf56dc7e72479d4a34dc78a7ce978c" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"instance-manager-0daf56dc7e72479d4a34dc78a7ce978c" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+node/w1 drained
+  00:30:08 drain 60s
+  00:30:28 im=error qos= vols=[attached/degraded@w3 detached/unknown@23h attached/degraded@w2 ] pg=2/3 primary=pg-prod-3 reactors=[] spdk=[] tps=[00:29:58 start]
+No resources found
+  00:39:25 IM running 까지 507s
+  00:39:25 im=error qos= vols=[attached/degraded@w3 detached/unknown@23h attached/degraded@w2 ] pg=2/3 primary=pg-prod-3 reactors=[] spdk=[] tps=[00:29:58 start]
+  cpu_manager_state: {"policyName":"static","defaultCpuSet":"0-7","checksum":14413152}
+  00:40:23 im=running qos=Guaranteed vols=[attached/degraded@w3 attaching/unknown@23h attached/degraded@w2 ] pg=2/3 primary=pg-prod-3 reactors=[ 1 reactor_1, 2 reactor_2] spdk=[-m 0x6] tps=[00:40:03 start]
+  00:41:14 im=running qos=Guaranteed vols=[attached/degraded@w3 attached/healthy@w1 attached/degraded@w2 ] pg=3/3 primary=pg-prod-3 reactors=[ 1 reactor_1, 2 reactor_2] spdk=[-m 0x6] tps=[00:40:03 start]
+  00:42:07 im=running qos=Guaranteed vols=[attached/degraded@w3 attached/healthy@w1 attached/degraded@w2 ] pg=3/3 primary=pg-prod-3 reactors=[ 1 reactor_1, 2 reactor_2] spdk=[-m 0x6] tps=[00:40:03 start]
+  00:42:59 im=running qos=Guaranteed vols=[attached/healthy@w3 attached/healthy@w1 attached/healthy@w2 ] pg=3/3 primary=pg-prod-3 reactors=[ 1 reactor_1, 2 reactor_2] spdk=[-m 0x6] tps=[00:40:03 start]
+##### 00:43:40 [w1] uncordon 뒤 회복 217s, 전체 872s
+##### 00:43:40 [w2] 설정: {"v2":"2"} {"v2":"0x60"}
+  00:43:44 im=running qos=Burstable vols=[attached/healthy@w3 attached/healthy@w1 attached/healthy@w2 ] pg=3/3 primary=pg-prod-3 reactors=[ 5 reactor_5, 6 reactor_6] spdk=[-m 0x60] tps=[00:40:03 start]
+error when evicting pods/"instance-manager-ca6e57d68f16c56124d47e22bcff95e6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"instance-manager-ca6e57d68f16c56124d47e22bcff95e6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+node/w2 drained
+  00:44:44 drain 28s
+  00:45:04 im=error qos= vols=[attached/degraded@w3 attached/degraded@w1 detached/unknown@21h ] pg=2/3 primary=pg-prod-3 reactors=[] spdk=[] tps=[00:40:03 start]
+No resources found
+  00:53:56 IM running 까지 502s
+  00:53:56 im=error qos= vols=[attached/degraded@w3 attached/degraded@w1 detached/unknown@21h ] pg=2/3 primary=pg-prod-3 reactors=[] spdk=[] tps=[00:50:09 start]
+  cpu_manager_state: {"policyName":"static","defaultCpuSet":"0-7","checksum":14413152}
+  00:54:58 im=running qos=Guaranteed vols=[attached/degraded@w3 attached/degraded@w1 attaching/healthy@21h ] pg=2/3 primary=pg-prod-3 reactors=[ 1 reactor_1, 2 reactor_2] spdk=[-m 0x6] tps=[00:50:09 start]
+  00:55:49 im=running qos=Guaranteed vols=[attached/degraded@w3 attached/degraded@w1 attached/healthy@w2 ] pg=3/3 primary=pg-prod-3 reactors=[ 1 reactor_1, 2 reactor_2] spdk=[-m 0x6] tps=[00:50:09 start]
+  00:56:45 im=running qos=Guaranteed vols=[attached/degraded@w3 attached/degraded@w1 attached/healthy@w2 ] pg=3/3 primary=pg-prod-3 reactors=[ 1 reactor_1, 2 reactor_2] spdk=[-m 0x6] tps=[00:50:09 start]
+  00:57:38 im=running qos=Guaranteed vols=[attached/healthy@w3 attached/healthy@w1 attached/healthy@w2 ] pg=3/3 primary=pg-prod-3 reactors=[ 1 reactor_1, 2 reactor_2] spdk=[-m 0x6] tps=[00:50:09 start]
+##### 00:58:18 [w2] uncordon 뒤 회복 220s, 전체 842s
+##### 00:58:18 [w3] 설정: {"v2":"2"} {"v2":"0x60"}
+  00:58:22 im=running qos=Burstable vols=[attached/healthy@w3 attached/healthy@w1 attached/healthy@w2 ] pg=3/3 primary=pg-prod-3 reactors=[ 3 reactor_3, 4 reactor_4] spdk=[-m 0x18] tps=[00:50:09 start]
+error when evicting pods/"instance-manager-d21c3f6d34c19fb1314f88727d72f3d6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"instance-manager-d21c3f6d34c19fb1314f88727d72f3d6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+node/w3 drained
+  00:59:47 drain 54s
+  01:00:07 im=error qos= vols=[detached/unknown@24h attached/degraded@w1 attached/degraded@w2 ] pg=2/3 primary=pg-prod-2 reactors=[] spdk=[] tps=[00:59:44 start]
+No resources found
+  01:09:02 IM running 까지 506s
+  01:09:02 im=error qos= vols=[detached/unknown@24h attached/degraded@w1 attached/degraded@w2 ] pg=2/3 primary=pg-prod-2 reactors=[] spdk=[] tps=[00:59:44 start]
+  cpu_manager_state: {"policyName":"static","defaultCpuSet":"0-7","checksum":14413152}
+  01:10:01 im=running qos=Guaranteed vols=[attaching/unknown@24h attached/degraded@w1 attached/degraded@w2 ] pg=2/3 primary=pg-prod-2 reactors=[ 1 reactor_1, 2 reactor_2] spdk=[-m 0x6] tps=[01:09:50 start]
+  01:10:51 im=running qos=Guaranteed vols=[attached/healthy@w3 attached/degraded@w1 attached/degraded@w2 ] pg=3/3 primary=pg-prod-2 reactors=[ 1 reactor_1, 2 reactor_2] spdk=[-m 0x6] tps=[01:09:50 start]
+  01:11:42 im=running qos=Guaranteed vols=[attached/healthy@w3 attached/degraded@w1 attached/degraded@w2 ] pg=3/3 primary=pg-prod-2 reactors=[ 1 reactor_1, 2 reactor_2] spdk=[-m 0x6] tps=[01:09:50 start]
+  01:12:33 im=running qos=Guaranteed vols=[attached/healthy@w3 attached/healthy@w1 attached/healthy@w2 ] pg=3/3 primary=pg-prod-2 reactors=[ 1 reactor_1, 2 reactor_2] spdk=[-m 0x6] tps=[01:09:50 start]
+##### 01:13:13 [w3] uncordon 뒤 회복 211s, 전체 860s
+
+##### 01:13:46 B. 운영과 같은 출발점(cores=2, 리액터 1·2, 볼륨 3개 attached)에서 cores 2 -> 0, 마스크 0x60
+  w1 state={"policyName":"static","defaultCpuSet":"0,3-7","entries":{"e2950238-07f5-4378-a87d-6827ad732c10":{"instance-manager":"1-2"}},"checksum":272549562}
+  w2 state={"policyName":"static","defaultCpuSet":"0,3-7","entries":{"f19fc480-f18b-48d3-b219-684876e856b6":{"instance-manager":"1-2"}},"checksum":2958455064}
+  w3 state={"policyName":"static","defaultCpuSet":"0,3-7","entries":{"e4b246c0-b8a0-4fce-8001-9106bed072b1":{"instance-manager":"1-2"}},"checksum":3096731441}
+setting.longhorn.io/data-engine-number-of-cpu-cores patched
+setting.longhorn.io/data-engine-cpu-mask patched (no change)
+NAME                              VALUE           APPLIED
+data-engine-number-of-cpu-cores   {"v2":"0"}      true
+data-engine-cpu-mask              {"v2":"0x60"}   true
+w1    Running   Guaranteed   2026-12-08T00:40:03Z
+w2    Running   Guaranteed   2026-12-08T00:54:38Z
+w3    Running   Guaranteed   2026-12-08T01:09:42Z
+  w1 -m 0x6 reactors:  1 reactor_1, 2 reactor_2
+  w2 -m 0x6 reactors:  1 reactor_1, 2 reactor_2
+  w3 -m 0x6 reactors:  1 reactor_1, 2 reactor_2
+##### 01:16:01 [w1] 설정: {"v2":"0"} {"v2":"0x60"}
+  01:16:06 im=running qos=Guaranteed vols=[attached/healthy@w3 attached/healthy@w1 attached/healthy@w2 ] pg=3/3 primary=pg-prod-2 reactors=[ 1 reactor_1, 2 reactor_2] spdk=[-m 0x6]
+node/w1 drained
+  01:17:09 drain 36s
+  drain 뒤 남은 IM 파드: 0
+  kubelet: active
+  kubelet: Reserved CPUs not available for exclusive assignment" reservedSize=3 reserved="0,5-6" reservedPhysicalCPUs="0,5-6"
+  01:17:38 im=error qos= vols=[attached/degraded@w3 detached/unknown@24h attached/degraded@w2 ] pg=2/3 primary=pg-prod-2 reactors=[] spdk=[]
+  01:18:09 uncordon
+  01:18:29 im=running qos=Burstable vols=[attached/degraded@w3 attaching/unknown@24h attached/degraded@w2 ] pg=2/3 primary=pg-prod-2 reactors=[ 5 reactor_5, 6 reactor_6] spdk=[-m 0x60]
+  01:19:16 im=running qos=Burstable vols=[attached/degraded@w3 attached/healthy@w1 attached/degraded@w2 ] pg=3/3 primary=pg-prod-2 reactors=[ 5 reactor_5, 6 reactor_6] spdk=[-m 0x60]
+  01:20:05 im=running qos=Burstable vols=[attached/degraded@w3 attached/healthy@w1 attached/degraded@w2 ] pg=3/3 primary=pg-prod-2 reactors=[ 5 reactor_5, 6 reactor_6] spdk=[-m 0x60]
+  01:20:52 im=running qos=Burstable vols=[attached/healthy@w3 attached/healthy@w1 attached/healthy@w2 ] pg=3/3 primary=pg-prod-2 reactors=[ 5 reactor_5, 6 reactor_6] spdk=[-m 0x60]
+  cpu_manager_state: {"policyName":"static","defaultCpuSet":"0-7","checksum":14413152}  allocatable cpu: 5
+##### 01:21:36 [w1] uncordon 뒤 회복 207s, 전체 303s
+##### 01:21:36 [w2] 설정: {"v2":"0"} {"v2":"0x60"}
+  01:21:41 im=running qos=Guaranteed vols=[attached/healthy@w3 attached/healthy@w1 attached/healthy@w2 ] pg=3/3 primary=pg-prod-2 reactors=[ 1 reactor_1, 2 reactor_2] spdk=[-m 0x6]
+node/w2 drained
+  01:22:51 drain 44s
+  drain 뒤 남은 IM 파드: 0
+  kubelet: active
+  kubelet: Reserved CPUs not available for exclusive assignment" reservedSize=3 reserved="0,5-6" reservedPhysicalCPUs="0,5-6"
+  01:23:20 im=error qos= vols=[attached/degraded@w3 attached/degraded@w1 detached/unknown@22h ] pg=2/3 primary=pg-prod-3 reactors=[] spdk=[]
+  01:23:50 uncordon
+  01:24:10 im=running qos=Burstable vols=[attached/degraded@w3 attached/degraded@w1 attaching/unknown@22h ] pg=2/3 primary=pg-prod-3 reactors=[ 5 reactor_5, 6 reactor_6] spdk=[-m 0x60]
+  01:24:57 im=running qos=Burstable vols=[attached/degraded@w3 attached/degraded@w1 attached/healthy@w2 ] pg=3/3 primary=pg-prod-3 reactors=[ 5 reactor_5, 6 reactor_6] spdk=[-m 0x60]
+  01:25:46 im=running qos=Burstable vols=[attached/degraded@w3 attached/degraded@w1 attached/healthy@w2 ] pg=3/3 primary=pg-prod-3 reactors=[ 5 reactor_5, 6 reactor_6] spdk=[-m 0x60]
+  01:26:33 im=running qos=Burstable vols=[attached/healthy@w3 attached/healthy@w1 attached/healthy@w2 ] pg=3/3 primary=pg-prod-3 reactors=[ 5 reactor_5, 6 reactor_6] spdk=[-m 0x60]
+  cpu_manager_state: {"policyName":"static","defaultCpuSet":"0-7","checksum":14413152}  allocatable cpu: 5
+##### 01:27:17 [w2] uncordon 뒤 회복 207s, 전체 310s
+##### 01:27:17 [w3] 설정: {"v2":"0"} {"v2":"0x60"}
+  01:27:22 im=running qos=Guaranteed vols=[attached/healthy@w3 attached/healthy@w1 attached/healthy@w2 ] pg=3/3 primary=pg-prod-3 reactors=[ 1 reactor_1, 2 reactor_2] spdk=[-m 0x6]
+node/w3 drained
+  01:28:32 drain 43s
+  drain 뒤 남은 IM 파드: 0
+  kubelet: active
+  kubelet: Reserved CPUs not available for exclusive assignment" reservedSize=3 reserved="0,5-6" reservedPhysicalCPUs="0,5-6"
+  01:29:01 im=error qos= vols=[detached/unknown@24h attached/degraded@w1 attached/degraded@w2 ] pg=2/3 primary=pg-prod-2 reactors=[] spdk=[]
+  01:29:33 uncordon
+  01:29:53 im=running qos=Burstable vols=[attaching/unknown@24h attached/degraded@w1 attached/degraded@w2 ] pg=2/3 primary=pg-prod-2 reactors=[ 5 reactor_5, 6 reactor_6] spdk=[-m 0x60]
+  01:30:40 im=running qos=Burstable vols=[attached/healthy@w3 attached/degraded@w1 attached/degraded@w2 ] pg=3/3 primary=pg-prod-2 reactors=[ 5 reactor_5, 6 reactor_6] spdk=[-m 0x60]
+  01:31:27 im=running qos=Burstable vols=[attached/healthy@w3 attached/degraded@w1 attached/degraded@w2 ] pg=3/3 primary=pg-prod-2 reactors=[ 5 reactor_5, 6 reactor_6] spdk=[-m 0x60]
+  01:32:14 im=running qos=Burstable vols=[attached/healthy@w3 attached/healthy@w1 attached/healthy@w2 ] pg=3/3 primary=pg-prod-2 reactors=[ 5 reactor_5, 6 reactor_6] spdk=[-m 0x60]
+  cpu_manager_state: {"policyName":"static","defaultCpuSet":"0-7","checksum":14413152}  allocatable cpu: 5
+##### 01:32:59 [w3] uncordon 뒤 회복 206s, 전체 310s
+##### pgbench 최근 로그의 실패·오류 줄
+pgbench: error: client 1 script 0 aborted in command 4 query 0: FATAL:  terminating connection due to administrator command
+pgbench: error: Run was aborted; the above results are incomplete.
+01:22:31 pgbench exited, retry in 5s
+pgbench: error: connection to server at "pg-prod-rw" (10.109.46.59), port 5432 failed: Connection refused
+pgbench: error: could not create connection for setup
+01:22:36 pgbench exited, retry in 5s
+pgbench: error: client 3 script 0 aborted in command 8 query 0: FATAL:  terminating connection due to administrator command
+pgbench: error: client 0 script 0 aborted in command 6 query 0: FATAL:  terminating connection due to administrator command
+pgbench: error: client 1 script 0 aborted in command 4 query 0: FATAL:  terminating connection due to administrator command
+pgbench: error: client 2 script 0 aborted in command 4 query 0: FATAL:  terminating connection due to administrator command
+pgbench: error: Run was aborted; the above results are incomplete.
+01:28:16 pgbench exited, retry in 5s
+pgbench: error: connection to server at "pg-prod-rw" (10.109.46.59), port 5432 failed: Connection refused
+pgbench: error: could not create connection for setup
+01:28:21 pgbench exited, retry in 5s

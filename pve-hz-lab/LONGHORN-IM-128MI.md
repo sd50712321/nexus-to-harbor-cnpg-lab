@@ -307,3 +307,49 @@ kubectl -n longhorn get pods -l longhorn.io/component=instance-manager \
   -o custom-columns=NODE:.spec.nodeName,QOS:.status.qosClass,MEMREQ:.spec.containers[0].resources.requests.memory,MEMLIM:.spec.containers[0].resources.limits.memory
 kubectl get mutatingpolicies.policies.kyverno.io -o jsonpath='{.items[*].status.conditionStatus.ready}'
 ```
+
+## 추가 — 볼륨이 붙은 채로 CPU 설정을 바꾸기 (12-08, CNPG 3 인스턴스 + pgbench, 볼륨 3개 3벌 복제)
+
+질문: 볼륨이 붙어 있을 때 `data-engine-cpu-mask`, `data-engine-number-of-cpu-cores` 를 바꾸면 적용되는가. 운영처럼 cores=2(리액터는 kubelet 이 고른 코어)에서 cores=0 + 마스크로 가려면 무엇을 해야 하는가.
+스크립트 `v2test/mask-change-attached.sh`, `mask-im-recreate.sh`, `im-roll.sh`, `im-roll2.sh`. 원본 로그 `v2test/results/mask-change-attached.log`, `cores2-to-0-attached.log`.
+
+### 1. 설정만 바꾸면
+
+| 한 일 | 결과 |
+|---|---|
+| cores=0 에서 마스크 `0x60` → `0x18` | 거부 없이 받아들여짐, `status.applied: true`. 150초 동안 IM 3개 재시작 없음, `spdk_tgt -m 0x60`, 리액터 5·6 그대로. InstanceManager CR 의 `status.dataEngineStatus.v2.cpuMask` 도 `0x60`. 볼륨 healthy, pgbench 실패 0 |
+| cores `0` → `2` (세 노드 kubelet static) | 받아들여짐, `applied: true`. 90초 동안 IM 은 Burstable, 리액터 그대로 |
+| cores `2` → `0` | 받아들여짐, `applied: true`. 90초 동안 IM 은 Guaranteed, `-m 0x6`, 리액터 1·2 그대로 |
+
+볼륨이 없을 때는 설정을 바꾸면 longhorn-manager 가 IM 을 바로 다시 만든다(앞 절 T1, 48초). 볼륨이 붙어 있으면 값만 저장되고 IM 은 그대로다. `applied: true` 는 실제 반영 여부를 말해 주지 않는다. 실제 값은 노드의 `spdk_tgt -m` 인자와 `ps -eLo psr,comm | grep reactor_` 로 본다.
+
+### 2. drain 없이 IM 파드만 지우면 (w3, 마스크 `0x18` 대기 중)
+
+| 경과 | 상태 |
+|---|---|
+| 0s | IM 파드 삭제 |
+| 46s | IM `starting`, CR 의 cpuMask `0x18`, `spdk_tgt -m 0x18`, 리액터 3·4. 볼륨 셋 다 degraded(w3 에 붙어 있던 것은 한때 faulted/detaching), 인스턴스 2/3 |
+| 88s | IM `running` |
+| 171s | 인스턴스 3/3. pg-prod-3 은 파드가 새로 만들어졌다 |
+| 255s | 볼륨 3개 healthy |
+
+새 값은 재생성된 IM 에 들어간다. 대신 그 노드에 붙어 있던 볼륨은 엔진이 IM 과 함께 죽어 끊긴다. 재구축은 IM 이 running 이 된 뒤 3분 가까이 degraded 로 보이다가 한 번에 healthy 로 바뀌었다.
+
+### 3. drain → uncordon 으로 돌리기
+
+`kubectl drain --ignore-daemonsets --delete-emptydir-data --force` 는 PDB 재시도 뒤 IM 파드까지 내보낸다. **cordon 인 동안에는 IM 이 다시 뜨지 않는다**(CR 은 `error`). 처음 스크립트(`im-roll.sh`)는 이 상태에서 IM 을 기다리다 노드마다 500초를 그냥 보냈다. uncordon 하면 새 설정으로 뜬다.
+
+| 바퀴 | 노드별 drain | uncordon 뒤 healthy + 3/3 | 뜬 IM |
+|---|---|---|---|
+| cores 0 → 2 | 60s / 28s / 54s | 217s / 220s / 211s | Guaranteed, cpu 2/2, `-m 0x6`, 리액터 1·2, `cpu_manager_state` 에 `instance-manager: 1-2` |
+| cores 2 → 0 + `0x60` + `reservedSystemCPUs: "0,5-6"` | 36s / 44s / 43s | 207s / 207s / 206s | Burstable, `-m 0x60`, 리액터 5·6, `cpu_manager_state` entries 없음, allocatable cpu 5 |
+
+두 번째 바퀴는 drain 구간에 kubelet 설정까지 같이 넣었다(`reservedSystemCPUs` 추가 → `cpu_manager_state` 삭제 → kubelet 재시작). kubelet 로그 `Reserved CPUs not available for exclusive assignment reserved="0,5-6"`. 노드당 전체 303~310초.
+
+- pgbench 의 오류는 프라이머리가 있는 노드를 drain 할 때의 switchover 끊김뿐이다(`terminating connection due to administrator command`, 이어서 `Connection refused` 한 번). `Input/output error` 0건, PostgreSQL PANIC 0건, `hung_task` 0건.
+- 2절과의 차이는 순서다. drain 이 파드를 먼저 옮기므로 엔진이 IM 과 같이 죽지 않고, 그 노드에서는 복제본 한 벌만 빠진다.
+- 랩에는 IM 메모리를 2Gi 로 맞추는 Kyverno 정책이 켜져 있었다. cores=2 에서는 memory 2Gi/2Gi 로 Guaranteed 였다.
+
+### 하지 않은 것
+- 복제본 1벌 볼륨, RWX 볼륨, 재구축 중에 다음 노드로 넘어가는 경우.
+- `reservedSystemCPUs` 없이 cores 2 → 0 만 하는 경우의 전용 코어 충돌은 앞의 "충돌 시험" 절에서 따로 봤다.

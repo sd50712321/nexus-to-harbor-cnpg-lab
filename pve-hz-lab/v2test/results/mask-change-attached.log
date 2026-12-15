@@ -1,0 +1,98 @@
+--- 00:11:24 변경 전
+  설정: {"v2":"0x60"} applied=true
+  im w1    Running   2026-12-07T01:12:03Z   0
+  im w2    Running   2026-12-07T03:18:00Z   0
+  im w3    Running   2026-12-07T03:06:35Z   0
+  vol attached healthy 23h
+  vol attached healthy 23h
+  vol attached healthy 20h
+  w1 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  w2 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  w3 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  pgbench: 00:02:04 start
+##### 00:11:55 마스크 -> 0x18
+setting.longhorn.io/data-engine-cpu-mask patched
+--- 00:12:24 +25s
+  설정: {"v2":"0x18"} applied=true
+  im w1    Running   2026-12-07T01:12:03Z   0
+  im w2    Running   2026-12-07T03:18:00Z   0
+  im w3    Running   2026-12-07T03:06:35Z   0
+  vol attached healthy 23h
+  vol attached healthy 23h
+  vol attached healthy 20h
+  w1 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  w2 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  w3 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  pgbench: 00:12:09 start
+--- 00:13:20 +50s
+  설정: {"v2":"0x18"} applied=true
+  im w1    Running   2026-12-07T01:12:03Z   0
+  im w2    Running   2026-12-07T03:18:00Z   0
+  im w3    Running   2026-12-07T03:06:35Z   0
+  vol attached healthy 23h
+  vol attached healthy 23h
+  vol attached healthy 20h
+  w1 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  w2 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  w3 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  pgbench: 00:12:09 start
+--- 00:14:17 +75s
+  설정: {"v2":"0x18"} applied=true
+  im w1    Running   2026-12-07T01:12:03Z   0
+  im w2    Running   2026-12-07T03:18:00Z   0
+  im w3    Running   2026-12-07T03:06:35Z   0
+  vol attached healthy 23h
+  vol attached healthy 23h
+  vol attached healthy 20h
+  w1 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  w2 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  w3 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  pgbench: 00:12:09 start
+--- 00:15:13 +100s
+  설정: {"v2":"0x18"} applied=true
+  im w1    Running   2026-12-07T01:12:03Z   0
+  im w2    Running   2026-12-07T03:18:00Z   0
+  im w3    Running   2026-12-07T03:06:35Z   0
+  vol attached healthy 23h
+  vol attached healthy 23h
+  vol attached healthy 20h
+  w1 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  w2 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  w3 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  pgbench: 00:12:09 start
+--- 00:16:10 +125s
+  설정: {"v2":"0x18"} applied=true
+  im w1    Running   2026-12-07T01:12:03Z   0
+  im w2    Running   2026-12-07T03:18:00Z   0
+  im w3    Running   2026-12-07T03:06:35Z   0
+  vol attached healthy 23h
+  vol attached healthy 23h
+  vol attached healthy 20h
+  w1 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  w2 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  w3 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  pgbench: 00:12:09 start
+--- 00:17:08 +150s
+  설정: {"v2":"0x18"} applied=true
+  im w1    Running   2026-12-07T01:12:03Z   0
+  im w2    Running   2026-12-07T03:18:00Z   0
+  im w3    Running   2026-12-07T03:06:35Z   0
+  vol attached healthy 23h
+  vol attached healthy 23h
+  vol attached healthy 20h
+  w1 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  w2 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  w3 reactors(cpu name):  5 reactor_5, 6 reactor_6
+  pgbench: 00:12:09 start
+##### longhorn-manager 로그
+##### 00:18:58 설정 {"v2":"0x18"}, w3 IM 파드 삭제
+  00:19:03 im=running/0x60 vols=[healthy healthy healthy ] pg=3/3 reactors=[ 5 reactor_5, 6 reactor_6] spdk=[-m 0x60]
+pod "instance-manager-d21c3f6d34c19fb1314f88727d72f3d6" deleted from longhorn namespace
+  00:19:44 im=starting/0x18 vols=[unknown degraded degraded ] pg=2/3 reactors=[ 3 reactor_3, 4 reactor_4] spdk=[-m 0x18]
+  00:20:26 im=running/0x18 vols=[degraded degraded degraded ] pg=2/3 reactors=[ 3 reactor_3, 4 reactor_4] spdk=[-m 0x18]
+  00:21:07 im=running/0x18 vols=[degraded degraded degraded ] pg=2/3 reactors=[ 3 reactor_3, 4 reactor_4] spdk=[-m 0x18]
+  00:21:49 im=running/0x18 vols=[degraded degraded degraded ] pg=3/3 reactors=[ 3 reactor_3, 4 reactor_4] spdk=[-m 0x18]
+  00:22:31 im=running/0x18 vols=[degraded degraded degraded ] pg=3/3 reactors=[ 3 reactor_3, 4 reactor_4] spdk=[-m 0x18]
+  00:23:13 im=running/0x18 vols=[healthy healthy healthy ] pg=3/3 reactors=[ 3 reactor_3, 4 reactor_4] spdk=[-m 0x18]
+##### 00:23:44 회복까지 255s
+pgbench: 0 줄에 실패·오류
