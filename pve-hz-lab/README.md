@@ -135,8 +135,9 @@ P8 은 RHEL 10 계열에 Cilium 이나 kube-proxy 를 올릴 때 누구나 만�
 | [LONGHORN-IM-128MI.md](LONGHORN-IM-128MI.md) | 128Mi 의 출처, 모드별 실측, Kyverno 실측, 업스트림 이슈, 결론의 근거 수준, cpuset 충돌 시험 |
 | [V2-STUCK-DM-REPRO.md](V2-STUCK-DM-REPRO.md) | drain 순환 시험 2회의 구성과 결과 |
 | [NODE-DECOMMISSION.md](NODE-DECOMMISSION.md) | 워커 노드를 떼어 내고 초기화하는 절차와 실측 |
+| [NODE-RESET-TWO-WAYS.md](NODE-RESET-TWO-WAYS.md) | 데이터를 버리고 떼는 경우의 초기화를 재부팅하는 길과 안 하는 길로 나눠 실측 (12-15) |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | 시행착오 P1~P14 |
-| [scripts/](scripts/) | 노드 정리 스크립트(`node-decommission.sh`)와 확인 스크립트(`node-decommission-verify.sh`) |
+| [scripts/](scripts/) | 노드 정리 스크립트(`node-decommission.sh`)와 확인 스크립트(`node-decommission-verify.sh`), 패키지를 남기는 초기화(`node-reset.sh`), BPF 잔여 확인(`bpf-ls.py`) |
 | [kyverno/](kyverno/) | Kyverno 설치 플레이북과 IM 메모리 정책 템플릿 (Ansible 역할, 변수는 랩의 group_vars 에 있어 단독으로는 돌지 않음) |
 | [v2test/](v2test/) | StorageClass, CNPG Cluster, pgbench, 감시·drain 스크립트, cpuset 측정 스크립트(`cpuset-snap.sh`, `lh-set.sh`, `cpuset-taker.yaml`), 결과 로그 |
 

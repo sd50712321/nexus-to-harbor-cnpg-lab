@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 재부팅 뒤 흔적이 남았는지 확인한다 (읽기 전용). 노드 안에서 root 로 실행.
+# 초기화 뒤 흔적이 남았는지 확인한다 (읽기 전용). 노드 안에서 root 로 실행.
 #   LEVEL=k8s|os   DISK=/dev/disk/by-id/...(선택)
 LEVEL="${LEVEL:-k8s}"; DISK="${DISK:-}"; bad=0
 ok()  { echo "  OK    $*"; }
@@ -23,7 +23,10 @@ if [ -n "$DISK" ]; then
   chk "디스크 머리 16MiB 가 0"     "cmp -n 16777216 $(readlink -f "$DISK") /dev/zero 2>&1"
 fi
 echo "[파일]"
-for d in /etc/kubernetes /var/lib/kubelet /var/lib/etcd /etc/cni/net.d /var/lib/cni /var/lib/longhorn /dev/longhorn \
+# kubelet rpm 이 소유한 두 디렉터리는 비어 있으면 통과 (빈 manifests 디렉터리는 허용)
+chk "/etc/kubernetes 비어 있음"   "find /etc/kubernetes -mindepth 1 ! -path /etc/kubernetes/manifests 2>/dev/null | head -3"
+chk "/var/lib/kubelet 비어 있음"  "find /var/lib/kubelet -mindepth 1 2>/dev/null | head -3"
+for d in /var/lib/etcd /etc/cni/net.d /var/lib/cni /var/lib/longhorn /dev/longhorn \
          /run/longhorn /var/run/cilium /var/lib/cilium /sys/fs/bpf/cilium /var/log/pods /var/log/containers /root/.kube; do
   chk "$d 없음" "[ -e $d ] && find $d | head -3"
 done
@@ -38,6 +41,22 @@ echo "[프로세스·서비스]"
 chk "관련 프로세스 없음"           "pgrep -l -x 'kubelet|containerd|cilium-agent|longhorn-manager|iscsid|reactor_[0-9]+'"
 chk "kubelet 꺼짐"                "systemctl is-enabled kubelet 2>/dev/null | grep -x enabled"
 chk "containerd 꺼짐"             "systemctl is-enabled containerd 2>/dev/null | grep -x enabled"
+chk "파드 cgroup 에 남은 프로세스 없음" "grep -l -E 'kubepods|cri-containerd' /proc/[0-9]*/cgroup | head -3"
+chk "containerd-shim 없음"        "pgrep -l containerd-shim"
+echo "[BPF]"
+chk "/sys/fs/bpf 에 핀 없음"       "find /sys/fs/bpf -mindepth 1 -maxdepth 2 | head -3"
+chk "tc clsact qdisc 없음"        "tc qdisc show | grep clsact"
+if command -v bpftool >/dev/null; then
+  chk "인터페이스에 붙은 BPF 없음"  "bpftool net show | grep -E 'id [0-9]+'"
+  chk "cgroup 에 붙은 cilium BPF 없음" "bpftool cgroup tree | grep -i -E 'cil_|sock4|sock6'"
+  chk "cilium BPF 프로그램 없음"    "bpftool prog show | grep -E 'name (cil_|tail_|handle_)' | head -3"
+  chk "cilium BPF 맵 없음"          "bpftool map show | grep -E 'name cilium_' | head -3"
+elif [ -f "$(dirname "$0")/bpf-ls.py" ]; then
+  chk "cilium BPF 프로그램·맵 없음" "python3 $(dirname "$0")/bpf-ls.py cilium"
+  echo "  참고  $(python3 "$(dirname "$0")/bpf-ls.py" | head -2 | paste -sd' ')"
+else
+  echo "  --    bpftool, bpf-ls.py 없음: 커널에 남은 BPF 는 확인하지 못함"
+fi
 if [ "$LEVEL" = os ]; then
   echo "[OS 수준]"
   chk "관련 rpm 없음"             "rpm -qa | grep -E '^(kubelet|kubeadm|kubectl|cri-tools|kubernetes-cni|containerd.io|iscsi-initiator-utils|nvme-cli)-'"

@@ -86,3 +86,21 @@
 - 결정적 단서: 볼륨 조건 `Scheduled=False, ReplicaSchedulingFailure: precheck new replica failed: disks are unavailable`.
 - 원인: 워커 3대에 복제본 3벌, `replica-soft-anti-affinity=false`. 한 대를 빼면 새 복제본을 둘 노드가 없다.
 - 조치: 볼륨 `numberOfReplicas` 를 2 로 낮추니 16초 안에 그 노드의 복제본이 지워짐. 노드를 빼기 전에 "남는 노드 수 ≥ 복제본 수" 를 먼저 본다.
+
+## P16. 초기화한 워커를 다시 조인하니 `Destination directory /etc/kubernetes does not exist`
+- 좁히기: 12-07 의 초기화(`LEVEL=os`)는 같은 플레이북으로 문제없이 붙었다. 이번에 달라진 것은 패키지를 남겼다는 점 하나.
+- 결정적 단서: `rpm -qf /etc/kubernetes /var/lib/kubelet` 이 둘 다 kubelet 패키지를 가리킨다. 패키지를 지웠다가 다시 깔 때는 rpm 이 디렉터리를 만들어 주지만, 남긴 채 디렉터리만 지우면 만들어 줄 것이 없다.
+- 조치: `scripts/node-reset.sh` 가 두 디렉터리를 지운 뒤 빈 디렉터리(`/etc/kubernetes/manifests` 포함)를 다시 만든다. 확인 스크립트도 "없음" 이 아니라 "비어 있음" 을 본다.
+
+## P17. 복제본을 옮기지 않고 뗀 노드를 다시 붙였더니 Longhorn 디스크가 error, 볼륨은 degraded 에서 안 움직인다
+- 증상: 노드 Ready, IM 파드 Running 인데 디스크 조건이 `NoDiskInfo: disk is not in ready state, current state: error` 로 10분 넘게 유지. 볼륨 하나는 `attaching/unknown`.
+- 좁히기: `nodes.longhorn.io` 의 AGE 가 7일 — 노드를 지웠는데 Longhorn 노드 객체는 옛것 그대로다. `status.diskStatus` 의 `diskUUID` 가 지우기 전 값이고, 디스크는 0 으로 덮어 그 UUID 의 lvstore 가 없다.
+- 12-07 과의 차이: 그때는 eviction 으로 복제본을 0 으로 만들고 `allowScheduling: false` 인 채 뗐고, 노드 객체가 15초 안에 저절로 지워졌다. 이번에는 복제본 3개가 남아 있어 지워지지 않았다.
+- 조치: 그 노드의 복제본 객체 삭제 → 디스크 항목을 스케줄 끄고 spec 에서 제거 → 다시 추가. 다시 추가는 `spec and status of disks on node w3 are being syncing` 로 27초간 거부되다 받아들여졌고 새 UUID 로 준비됐다.
+- 남은 문제: 복제본 하나가 `deletionTimestamp` 가 찍힌 채 남아 `cannot find disk name for replica` 를 30초마다 반복. `spec.diskID` 가 옛 UUID 인데 그 디스크 항목을 이미 지웠기 때문이다. finalizer 를 떼어 내자 103초 뒤 healthy.
+- 순서를 바꾸면 안 생긴다: 노드를 지운 직후(디스크 항목을 건드리기 전)에 복제본 객체를 지운 w2 에서는 멈춘 복제본이 없었다.
+
+## P18. `kubectl -n longhorn delete nodes.longhorn.io w2` 가 거부된다
+- 메시지 1: `could not delete node w2 with node ready condition is False, reason is KubernetesNodeGone, node schedulable true, and 1 replica, 0 engine running on it` → 복제본 객체가 남아 있다.
+- 메시지 2: 복제본을 다 지운 뒤에도 `... node schedulable true, and 0 replica, 0 engine running on it` 로 120초 동안 거부. 메시지에서 남은 조건은 `schedulable true` 뿐.
+- 조치: `allowScheduling: false` 로 patch. 3초 뒤 다시 지우려 하니 이미 NotFound — Longhorn 이 스스로 지웠다. 절차는 NODE-RESET-TWO-WAYS.md.

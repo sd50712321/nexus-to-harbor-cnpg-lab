@@ -1,0 +1,129 @@
+=== 2026-12-15T01:30:38Z 재부팅하지 않는 길: w2 (복제본 이전 없이 바로 뗀다)
+/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
+2026-12-15 00:42:26
+lrwxrwxrwx. 1 root root  9 Dec 15 00:42 scsi-0QEMU_QEMU_HARDDISK_drive-scsi0 -> ../../sda
+lrwxrwxrwx. 1 root root 10 Dec 15 00:42 scsi-0QEMU_QEMU_HARDDISK_drive-scsi0-part1 -> ../../sda1
+lrwxrwxrwx. 1 root root 10 Dec 15 00:42 scsi-0QEMU_QEMU_HARDDISK_drive-scsi0-part2 -> ../../sda2
+lrwxrwxrwx. 1 root root 10 Dec 15 00:42 scsi-0QEMU_QEMU_HARDDISK_drive-scsi0-part3 -> ../../sda3
+lrwxrwxrwx. 1 root root 10 Dec 15 00:42 scsi-0QEMU_QEMU_HARDDISK_drive-scsi0-part4 -> ../../sda4
+lrwxrwxrwx. 1 root root  9 Dec 15 00:42 scsi-0QEMU_QEMU_HARDDISK_drive-scsi1 -> ../../sdb
+sda                                        disk   20G         
+sdb                                        disk   20G         
+nvme0n1                                    disk    2G xfs     
+└─pvc-f0188d33-d4bb-4969-a44c-8a90ab6d3a40 dm      2G xfs     /var/lib/kubelet/p
+--- drain
+      4 error when evicting pods/"instance-manager-ca6e57d68f16c56124d47e22bcff95e6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate t
+      1 node/w2 drained
+      1 pod/csi-attacher-7dc7798568-kfvr9 evicted
+      1 pod/csi-attacher-7dc7798568-ptqxb evicted
+      1 pod/csi-provisioner-5688b6dbf4-jwnwv evicted
+      1 pod/csi-provisioner-5688b6dbf4-p4m7c evicted
+      1 pod/csi-resizer-6547d9546d-kdtqv evicted
+      1 pod/csi-resizer-6547d9546d-xzczb evicted
+      1 pod/csi-snapshotter-8678f767f6-79b9r evicted
+      1 pod/instance-manager-ca6e57d68f16c56124d47e22bcff95e6 evicted
+      1 pod/kyverno-background-controller-7779ddc4f-t94m5 evicted
+      1 pod/kyverno-cleanup-controller-864b899c99-5chbc evicted
+      1 pod/kyverno-reports-controller-7b8d678c4d-9w9zk evicted
+      1 pod/longhorn-ui-76c7d77d89-pd4t4 evicted
+      1 pod/pg-prod-2 evicted
+drain 38s
+node "w2" deleted
+--- 원래 클러스터의 Longhorn 정리: 옛 복제본과 노드 CR
+w1    True    true   True    8d
+w2    False   true   False   7d22h
+w3    True    true   True    7d22h
+replica.longhorn.io "pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-5d8c2b92" deleted from longhorn namespace
+replica.longhorn.io "pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-e1a3e6bd" deleted from longhorn namespace
+replica.longhorn.io "pvc-f0188d33-d4bb-4969-a44c-8a90ab6d3a40-r-b384bc9e" deleted from longhorn namespace
+The request is invalid: : could not delete node w2 with node ready condition is False, reason is KubernetesNodeGone, node schedulable true, and 1 replica, 0 engine running on it
+45초 뒤:
+w1    True    true   True    8d
+w2    False   true   False   7d22h
+w3    True    true   True    7d22h
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486   v2    attached   degraded         214
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d   v2    attached   degraded         214
+pvc-f0188d33-d4bb-4969-a44c-8a90ab6d3a40   v2    detached   unknown          214
+--- 복제본이 지워진 뒤 노드 CR 삭제 재시도
+120초 동안 거부됨:
+The request is invalid: : could not delete node w2 with node ready condition is False, reason is KubernetesNodeGone, node schedulable true, and 0 replica, 0 engine running on it
+노드 CR 삭제 요청 125s
+w1    True    true   True    8d
+w2    False   true   False   7d22h
+w3    True    true   True    7d22h
+      2 w1    running
+      1 w1    stopped
+      2 w3    running
+      1 w3    stopped
+--- allowScheduling=false 로 바꾼 뒤 삭제
+node.longhorn.io/w2 patched
+Error from server (NotFound): nodes.longhorn.io "w2" not found
+w1    True   true   True   8d
+w3    True   true   True   7d22h
+--- [w2] 시작 전 확인
+  참고  프로그램 112개 (cilium 이름 89), 맵 78개 (cilium 이름 50), 링크 23개 링크 종류: {'tracing': 1, 'cgroup': 11, 'xdp': 1, 'tcx': 10}
+결과: 28 항목 남음
+--- [w2] live
+[01:35:51] kubeadm reset, kubelet·containerd 끄기
+[01:36:43] 부팅 때 되살아나는 Longhorn 설정 지우기 (hugepage, 모듈, iscsid)
+[01:36:43] live 1. shim 과 파드 프로세스 끊기
+[01:36:44] live 2. NVMe-oF·iSCSI 세션, dm, 마운트
+[01:36:44] live 3. Cilium 인터페이스, 라우트, ip rule, iptables
+[01:36:44] live 4. BPF (tc/tcx, cgroup, 핀)
+[01:36:44] live 5. hugepage 와 커널 모듈
+[01:36:44] 쿠버네티스·CNI·Cilium·Longhorn 파일 삭제
+[01:36:44] containerd 저장소 비우기: /var/lib/containerd
+[01:36:52] 디스크 지우기: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1 -> /dev/sdb
+[01:36:52] 끝. node-decommission-verify.sh 로 확인한다.
+live 65s
+--- [w2] live 뒤 확인 (재부팅 안 함)
+  남음  커널 인자에 hugepages 없음 : hugepagesz=2M hugepages=1024
+  참고  프로그램 21개 (cilium 이름 0), 맵 2개 (cilium 이름 0), 링크 1개 링크 종류: {'tracing': 1}
+결과: 1 항목 남음
+2026-12-15 00:42:26
+HugePages_Total:       0
+lo               UNKNOWN        00:00:00
+eth0             UP             bc:24:11
+100:	from all lookup local
+32766:	from all lookup main
+32767:	from all lookup default
+vxlan 0 ;geneve 0 ;dm_crypt 0 ;libiscsi 0 ;nvme_core 0 ;nvme_keyring 1 nvme_core;nvme_auth 1 nvme_core;vfio_iommu_type1 0 ;vfio 1 vfio_iommu_type1
+0
+net.ipv4.conf.all.rp_filter = 0 net.ipv4.ip_forward = 1
+--- 참고: 재부팅 전에는 ip rule 의 local 이 100 번에 있다 (Cilium 이 0 → 100 으로 옮긴 것). w3(재부팅함)와 비교
+9:	from all fwmark 0x200/0xf00 lookup 2004
+100:	from all lookup local
+32766:	from all lookup main
+--- w2 다시 붙이기
+    msg: All assertions passed
+w2                         : ok=48   changed=17   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+rejoin 142s
+조인 뒤 healthy 까지 361s
+cp1   Ready   control-plane   10d     v1.34.11
+cp2   Ready   control-plane   10d     v1.34.11
+cp3   Ready   control-plane   10d     v1.34.11
+w1    Ready   <none>          10d     v1.34.11
+w2    Ready   <none>          6m49s   v1.34.11
+w3    Ready   <none>          40m     v1.34.11
+w1    True   true   True   8d
+w2    True   true   True   5m36s
+w3    True   true   True   7d22h
+c027b733-a637-4b51-80ea-29330a74eb6c ready=True
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486   v2    attached   healthy         2147
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d   v2    attached   healthy         2147
+pvc-f0188d33-d4bb-4969-a44c-8a90ab6d3a40   v2    attached   healthy         2147
+      3 w1    running
+      3 w2    running
+      3 w3    running
+pg-prod-1                  1/1   Running   0             60m   10.248.3.112   w1    <none>
+pg-prod-2                  1/1   Running   0             14m   10.248.5.111   w2    <none>
+pg-prod-3                  1/1   Running   0             48m   10.248.4.149   w3    <none>
+pgbench-6df9869766-9q92m   1/1   Running   1 (63m ago)   8d    10.248.1.127   cp2   <none>
+cilium-envoy-dnqnb                1/1   Running   0             6m50s 
+cilium-gqhlf                      1/1   Running   0             6m50s 
+OK
+9:	from all fwmark 0x200/0xf00 lookup 2004
+100:	from all lookup local
+32766:	from all lookup main
+32767:	from all lookup default
+11
