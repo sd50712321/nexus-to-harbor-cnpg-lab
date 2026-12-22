@@ -9,6 +9,7 @@ Harbor 의 DB 는 CloudNativePG(CNPG) 3개 인스턴스, 이미지 저장소는 
 | 문서 | 내용 |
 |---|---|
 | [INFRA.md](INFRA.md) | 네트워크·보안팀·가상화 담당자에게 요청할 것: 주소 계획, 스위치(L2), BGP, 방화벽 포트 표, 주의점, **노드가 VM 일 때**(6절) |
+| [NODE-PRECHECK.md](NODE-PRECHECK.md) | 설치 전 노드 사전 점검: 받은 스펙대로 나왔는지 노드 안에서 다시 확인하는 목록(식별·OS, 커널, 컴퓨팅, 디스크, 네트워크, 재부팅 뒤 재확인)과 명령, 판정 기준 |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | 구축 중 막힌 지점과 원인을 좁힌 과정 (실서버에도 해당하는 것 표시) |
 | [LONGHORN-V2-COMPONENTS.md](LONGHORN-V2-COMPONENTS.md) | Longhorn V2 구성요소 가이드: `longhorn-system` 의 파드 9종이 각각 하는 일, 기동 순서, V2 I/O 경로(spdk_tgt·lvol·RAID1·NVMe/TCP), PVC 에서 마운트까지 7단계, 용어 사전 |
 | [LONGHORN-V2-DISK.md](LONGHORN-V2-DISK.md) | Longhorn V2 에서 노드 재부팅 뒤 디스크가 다시 안 붙을 때: 원인(`/dev/sdX` 이름 밀림)과 고정 경로 등록법, 이미 깨진 노드 고치는 법. 랩 워커 3대에서 재현(7절) |
