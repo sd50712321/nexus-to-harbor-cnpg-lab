@@ -1,0 +1,7 @@
+---
+# 적용 role. 점검 role(precheck_os)과 같은 변수 node_packages 를 읽는다.
+- name: 필수 패키지 설치
+  ansible.builtin.dnf:
+    name: "{{ node_packages }}"
+    state: present
+  when: node_packages | length > 0

@@ -1,0 +1,107 @@
+---
+# CPU / 메모리
+precheck_compute_items:
+  - id: cpu.model
+    name: cpu model
+    kind: A
+    sym: true
+    value: |-
+      {{ (ansible_facts.processor | default([]))[2] | default('') }}
+
+  - id: cpu.sockets
+    name: socket
+    kind: A
+    sym: true
+    value: |-
+      {{ ansible_facts.processor_count | default('') }}
+
+  - id: cpu.cores_per_socket
+    name: core/socket
+    kind: A
+    sym: true
+    value: |-
+      {{ ansible_facts.processor_cores | default('') }}
+
+  - id: cpu.threads_per_core
+    name: thread/core
+    kind: A
+    sym: true
+    value: |-
+      {{ ansible_facts.processor_threads_per_core | default('') }}
+
+  - id: cpu.total
+    name: total core
+    kind: B
+    sym: true
+    value: |-
+      {{ ansible_facts.processor_vcpus | default('') }}
+
+  - id: cpu.numa
+    name: numa 노드 수
+    kind: A
+    sym: true
+    cmd: |-
+      lscpu | awk -F': +' '/^NUMA node\(s\)/{print $2}'
+
+  - id: cpu.governor
+    name: governor
+    kind: B
+    cmd: |-
+      cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor 2>/dev/null | sort -u | paste -sd, | grep .
+
+  - id: cpu.tuned
+    name: tuned 프로파일
+    kind: B
+    cmd: |-
+      tuned-adm active | awk -F': ' '{print $2}'
+
+  - id: mem.total_gb
+    name: mem gb
+    kind: B
+    sym: true
+    value: |-
+      {{ (ansible_facts.memtotal_mb | default(0) / 1024) | round | int }}
+
+  - id: mem.dimm
+    name: dimm (개수와 크기)
+    kind: A
+    sym: true
+    cmd: |-
+      dmidecode -t memory | awk '/^\tSize: [0-9]/{n++; s[$2 $3]++} END{printf "%d개", n; for (k in s) printf " %sx%d", k, s[k]; print ""}'
+
+  - id: sys.virt
+    name: vm 여부
+    kind: A
+    sym: true
+    value: |-
+      {{ ansible_facts.virtualization_type | default('') if ansible_facts.virtualization_role | default('') == 'guest' else 'none' }}
+
+  - id: sys.load1
+    name: load_1
+    kind: C
+    value: |-
+      {{ (ansible_facts.loadavg | default({})).get('1m', 0) | round(2) }}
+
+  - id: sys.uptime_days
+    name: uptime (일)
+    kind: C
+    value: |-
+      {{ (ansible_facts.uptime_seconds | default(0) / 86400) | round(1) }}
+
+  - id: cpu.used_pct
+    name: cpu % (1초 평균)
+    kind: C
+    cmd: |-
+      vmstat 1 2 | tail -1 | awk '{print 100-$15}'
+
+  - id: mem.used_pct
+    name: mem used %
+    kind: C
+    value: |-
+      {{ (ansible_facts.memory_mb.nocache.used / ansible_facts.memory_mb.real.total * 100) | round | int }}
+
+  - id: mem.errors
+    name: 메모리 에러 (EDAC ce+ue)
+    kind: C
+    cmd: |-
+      ls /sys/devices/system/edac/mc/mc*/ce_count >/dev/null 2>&1 && cat /sys/devices/system/edac/mc/mc*/ce_count /sys/devices/system/edac/mc/mc*/ue_count | awk '{s+=$1} END{print s+0}'

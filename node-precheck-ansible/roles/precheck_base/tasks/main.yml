@@ -1,0 +1,8 @@
+---
+- name: base 항목 점검
+  ansible.builtin.include_role:
+    name: precheck_common
+    tasks_from: run
+  vars:
+    precheck_items: "{{ precheck_base_items }}"
+    precheck_category: base

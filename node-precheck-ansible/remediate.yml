@@ -1,0 +1,12 @@
+---
+# 적용 (노드를 바꾼다). 먼저 --check --diff 로 무엇이 바뀌는지 본다.
+#   ansible-playbook -i inventories/<환경>/hosts.yml remediate.yml --check --diff
+# --check 로 돌린 결과의 changed 가 곧 "기준과 다른 곳" 이다.
+- name: 노드 기준 적용
+  hosts: "{{ precheck_hosts | default('all') }}"
+  gather_facts: false
+  become: true
+  roles:
+    - {role: node_sysctl, tags: [sysctl]}
+    - {role: node_kernel_modules, tags: [modules]}
+    - {role: node_packages, tags: [packages]}

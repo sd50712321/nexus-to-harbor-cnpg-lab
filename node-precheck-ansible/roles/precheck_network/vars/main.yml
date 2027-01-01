@@ -1,0 +1,209 @@
+---
+# 네트워크
+# _nics: 실제 장치가 있는 NIC (bond, vlan, 가상 인터페이스 제외) 를 도는 틀.
+_nics: |-
+  for n in $(ls -d /sys/class/net/*/device 2>/dev/null | cut -d/ -f5); do
+_bonds: for b in $(cat /sys/class/net/bonding_masters 2>/dev/null); do
+precheck_network_items:
+  - id: net.public.config
+    name: public 구성
+    kind: A
+    cmd: |-
+      ip -br addr show dev "{{ precheck_if_public }}" | awk '{$1=$1; print}' | grep .
+
+  - id: net.public.mtu
+    name: public mtu
+    kind: B
+    value: |-
+      {{ (ansible_facts[precheck_if_public | replace('-', '_')] | default({})).get('mtu', '') }}
+
+  - id: net.private.config
+    name: private 구성
+    kind: A
+    cmd: |-
+      ip -br addr show dev "{{ precheck_if_private }}" | awk '{$1=$1; print}' | grep .
+
+  - id: net.private.mtu
+    name: private mtu
+    kind: B
+    value: |-
+      {{ (ansible_facts[precheck_if_private | replace('-', '_')] | default({})).get('mtu', '') }}
+
+  - id: net.bonds
+    name: bonding (bond 이름=모드)
+    kind: B
+    sym: true
+    value: |-
+      {% for i in ansible_facts.interfaces | default([]) | sort %}{% set f = ansible_facts[i | replace('-', '_')] | default({}) %}{% if f.get('type') == 'bonding' %}{{ i }}={{ f.get('mode', '') }} {% endif %}{% endfor %}
+
+  - id: net.public.members
+    name: public 멤버
+    kind: B
+    value: |-
+      {{ (ansible_facts[precheck_if_public | replace('-', '_')] | default({})).get('slaves', []) | join(',') }}
+
+  - id: net.private.members
+    name: private 멤버
+    kind: B
+    value: |-
+      {{ (ansible_facts[precheck_if_private | replace('-', '_')] | default({})).get('slaves', []) | join(',') }}
+
+  - id: net.queues
+    name: rx/tx 큐 수 (combined)
+    kind: B
+    cmd: |-
+      {{ _nics }} printf "%s=%s " "$n" "$(ethtool -l "$n" | awk '/^Combined:/{v=$2} END{print v}')"; done | grep .
+
+  - id: net.ring
+    name: ring buffer (rx 현재/최대)
+    kind: B
+    cmd: |-
+      {{ _nics }} printf "%s=%s " "$n" "$(ethtool -g "$n" | awk '/^RX:/{v[++i]=$2} END{print v[2] "/" v[1]}')"; done | grep .
+
+  - id: net.offload
+    name: gro/gso
+    kind: B
+    value: |-
+      {% for i in ansible_facts.interfaces | default([]) | sort %}{% set f = ansible_facts[i | replace('-', '_')] | default({}) %}{% if f.get('module') and f.get('type') == 'ether' %}{{ i }}={{ f.get('features', {}).get('generic_receive_offload', '?') }}/{{ f.get('features', {}).get('generic_segmentation_offload', '?') }} {% endif %}{% endfor %}
+
+  - id: net.speed
+    name: speed (Mb/s)
+    kind: B
+    value: |-
+      {% for i in ansible_facts.interfaces | default([]) | sort %}{% set f = ansible_facts[i | replace('-', '_')] | default({}) %}{% if f.get('module') and f.get('type') == 'ether' %}{{ i }}={{ f.get('speed', '?') }} {% endif %}{% endfor %}
+
+  - id: net.nic_driver
+    name: nic 드라이버 (허용 목록 대조용)
+    kind: B
+    sym: true
+    value: |-
+      {% for i in ansible_facts.interfaces | default([]) | sort %}{% set f = ansible_facts[i | replace('-', '_')] | default({}) %}{% if f.get('module') and f.get('type') == 'ether' %}{{ i }}={{ f.get('module') }} {% endif %}{% endfor %}
+
+  - id: net.nic_model
+    name: nic model
+    kind: A
+    sym: true
+    cmd: |-
+      lspci | grep -i 'ethernet' | cut -d' ' -f2- | sort | uniq -c | awk '{$1=$1; print}' | paste -sd';' | grep .
+
+  - id: net.nic_fw
+    name: nic fw
+    kind: A
+    sym: true
+    cmd: |-
+      {{ _nics }} printf "%s=%s " "$n" "$(ethtool -i "$n" | awk -F': ' '/^firmware-version/{gsub(/ /,"_",$2); print $2}')"; done | grep .
+
+  - id: net.err_drop
+    name: rx/tx err, drop (부팅 이후 누적)
+    kind: C
+    cmd: |-
+      {{ _nics }} s="/sys/class/net/$n/statistics"; printf "%s=%s/%s/%s/%s " "$n" "$(cat $s/rx_errors)" "$(cat $s/tx_errors)" "$(cat $s/rx_dropped)" "$(cat $s/tx_dropped)"; done | grep .
+
+  - id: net.crc
+    name: nic crc 오류
+    kind: C
+    cmd: |-
+      {{ _nics }} printf "%s=%s " "$n" "$(cat "/sys/class/net/$n/statistics/rx_crc_errors")"; done | grep .
+
+  - id: net.tcp_retrans_pct
+    name: tcp retrans % (부팅 이후)
+    kind: C
+    cmd: |-
+      awk '/^Tcp:/ && h {printf "%.3f\n", $13/$12*100} /^Tcp:/{h=1}' /proc/net/snmp
+
+  - id: net.bond_links_down
+    name: bond_links_down (링크 실패 횟수 합)
+    kind: C
+    cmd: |-
+      ls /proc/net/bonding/* >/dev/null 2>&1 && grep -h 'Link Failure Count' /proc/net/bonding/* | awk '{s+=$NF} END{print s+0}'
+
+  - id: net.bond_hash
+    name: bond hash policy
+    kind: B
+    cmd: |-
+      {{ _bonds }} printf "%s=%s " "$b" "$(cut -d' ' -f1 "/sys/class/net/$b/bonding/xmit_hash_policy")"; done | grep .
+
+  - id: net.lacp_rate
+    name: lacp timer
+    kind: B
+    value: |-
+      {% for i in ansible_facts.interfaces | default([]) | sort %}{% set f = ansible_facts[i | replace('-', '_')] | default({}) %}{% if f.get('type') == 'bonding' %}{{ i }}={{ f.get('lacp_rate', '') }} {% endif %}{% endfor %}
+
+  - id: net.lacp_partner
+    name: lacp negotiation (상대 MAC, 0 이면 협상 안 됨)
+    kind: D
+    cmd: |-
+      {{ _bonds }} printf "%s=%s " "$b" "$(cat "/sys/class/net/$b/bonding/ad_partner_mac")"; done | grep .
+
+  - id: net.ecmp_hash
+    name: ecmp hash
+    kind: B
+    cmd: sysctl -n net.ipv4.fib_multipath_hash_policy
+
+  - id: net.default_gw
+    name: default gw
+    kind: B
+    value: |-
+      {{ (ansible_facts.default_ipv4 | default({})).get('gateway', '') }}@{{ (ansible_facts.default_ipv4 | default({})).get('interface', '') }}
+
+  - id: net.switch_port
+    name: 포트 매핑 (LLDP)
+    kind: D
+    cmd: |-
+      lldpctl -f keyvalue | awk -F= '/chassis.name|port.id.value|port.ifname/{print $2}' | paste -sd' ' | grep .
+
+  - id: net.tcp_states
+    name: tcp 상태 분포
+    kind: C
+    cmd: |-
+      ss -Htan | awk '{s[$1]++} END{for (k in s) printf "%s=%d ", k, s[k]; print ""}'
+
+  - id: net.nameserver
+    name: nameserver
+    kind: B
+    sym: true
+    value: |-
+      {{ (ansible_facts.dns | default({})).get('nameservers', []) | join(',') }}
+
+  - id: net.ports_taken
+    name: 점유 포트 (비어 있어야 하는데 쓰이는 것)
+    kind: B
+    cmd: |-
+      used=$(ss -Hlnt | awk '{n=split($4,a,":"); print a[n]}' | sort -un); for p in {{ precheck_free_ports | join(' ') }}; do echo "$used" | grep -qx "$p" && printf "%s " "$p"; done; echo
+
+  - id: net.path_mtu
+    name: 경로 mtu (private MTU 크기로 못 간 상대 수/전체)
+    kind: D
+    cmd: |-
+      m=$(cat "/sys/class/net/{{ precheck_if_private }}/mtu"); t=0; f=0; bad=""; for p in {{ precheck_peers | join(' ') }}; do t=$((t+1)); ping -c1 -W1 -M do -s $((m-28)) "$p" >/dev/null 2>&1 || { f=$((f+1)); bad="$bad $p"; }; done; [ $t -gt 0 ] && echo "$f/$t$bad"
+
+  - id: net.nfs_mounts
+    name: nfs 미사용 (nfs 마운트 수)
+    kind: B
+    cmd: |-
+      grep -cE ' nfs4? ' /proc/mounts || true
+
+  - id: net.nm_inactive_profiles
+    name: nm profile drift (장치에 안 붙은 프로파일 수)
+    kind: B
+    cmd: |-
+      nmcli -t -f NAME,DEVICE connection show | awk -F: '$2==""' | wc -l
+
+  - id: net.nm_unmanaged
+    name: nm cni 격리 (unmanaged-devices 설정)
+    kind: B
+    cmd: |-
+      grep -rhs '^unmanaged-devices' /etc/NetworkManager/NetworkManager.conf /etc/NetworkManager/conf.d/ | paste -sd';' | grep . || echo 없음
+
+  - id: net.routes
+    name: routing table (경로 수/rule 수)
+    kind: A
+    sym: true
+    cmd: |-
+      echo "$(ip -4 route show | wc -l)/$(ip -4 rule show | wc -l)"
+
+  - id: net.vlan
+    name: vlan/ip
+    kind: A
+    cmd: |-
+      ip -br addr show type vlan | awk '{printf "%s=%s ", $1, $3}' | grep .

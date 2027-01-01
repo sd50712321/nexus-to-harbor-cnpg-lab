@@ -1,0 +1,37 @@
+---
+# 공통 기대값. 아래 숫자는 형식을 보이려는 예시이고 어느 환경의 기준도 아니다.
+
+precheck_dc: dc1
+precheck_if_public: ""
+precheck_if_private: eth0
+precheck_os_disk: sda
+
+# 점검과 적용이 같이 읽는 값
+node_sysctl:
+  net.ipv4.ip_forward: 1
+  net.ipv4.conf.all.rp_filter: 0
+  vm.max_map_count: 262144
+  fs.inotify.max_user_instances: 8192
+
+node_kernel_modules: [overlay, br_netfilter, nvme_tcp]
+node_packages: [iscsi-initiator-utils, nfs-utils, conntrack-tools]
+
+# 항목별 기대값: 키는 항목 id, 값은 연산자 하나
+precheck_expect:
+  os.selinux: {in: [permissive, disabled]}
+  os.swap_mb: {eq: 0}
+  os.firewalld: {ne: running}
+  os.chrony_synced: {eq: "yes"}
+  os.thp: {in: [madvise, never]}
+  os.cgroup: {eq: cgroup2fs}
+  os.btf: {eq: "yes"}
+  os.modules_unavailable: {eq: ""}
+  os.pkgs_missing: {eq: 없음}
+  base.kernel: {regex: "^6\\."}
+  disk.fstab_devname: {eq: 0}
+  disk.used_pct: {all_le: 80}
+  net.private.mtu: {eq: 1500}
+  net.ports_taken: {eq: ""}
+  net.path_mtu: {regex: "^0/"}
+  net.nfs_mounts: {eq: 0}
+  sys.load1: {le: 4}

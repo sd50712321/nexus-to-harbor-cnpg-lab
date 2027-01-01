@@ -1,0 +1,42 @@
+---
+# 모든 점검 role 이 부르는 공통 단계.
+# 넘겨받는 것: precheck_items(항목 목록), precheck_category(영역 이름)
+# 항목은 두 가지다.
+#   value: facts 나 모듈이 이미 읽어 둔 값을 쓴다 (접속 없음). 되도록 이쪽으로 쓴다.
+#   cmd:   빌트인으로 못 읽는 것만 명령으로 읽는다.
+# cmd 항목을 읽는 방식은 둘이고 결과는 같다.
+#   precheck_batch: true  (기본) 영역마다 접속 한 번으로 전 항목을 읽는다. 노드가 많을 때.
+#   precheck_batch: false 항목마다 따로 읽는다. 실행 화면에 항목이 하나씩 보인다. 항목을 새로 만들 때.
+
+- name: "{{ precheck_category }} 값 읽기 (묶음)"
+  ansible.builtin.shell: "{{ precheck_items | precheck_select(precheck_only) | precheck_script(precheck_cmd_timeout) }}"
+  args:
+    executable: /bin/bash
+  register: _precheck_batch
+  changed_when: false      # 읽기만 한다
+  failed_when: false       # 실패해도 다음 영역을 계속 읽는다
+  check_mode: false        # --check 로 돌려도 값은 읽는다
+  when: precheck_batch | bool
+
+- name: "{{ precheck_category }} 값 읽기 (항목마다)"
+  ansible.builtin.shell: "timeout {{ precheck_cmd_timeout }} bash -c {{ item.cmd | quote }}"
+  args:
+    executable: /bin/bash
+  environment:
+    LC_ALL: C
+  loop: "{{ precheck_items | precheck_select(precheck_only) | selectattr('cmd', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.id }}"
+  register: _precheck_loop
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: not (precheck_batch | bool)
+
+- name: "{{ precheck_category }} 판정해서 결과에 쌓기"
+  vars:
+    _sel: "{{ precheck_items | precheck_select(precheck_only) }}"
+    _read: "{{ (_precheck_batch.stdout | default('')) if (precheck_batch | bool) else (_precheck_loop.results | default([])) }}"
+    _raw: "{{ _read | precheck_parse(_sel) }}"
+  ansible.builtin.set_fact:
+    precheck_results: "{{ precheck_results | default([]) + (_raw | precheck_records(precheck_expect | combine(precheck_expect_group, precheck_expect_host), precheck_category)) }}"

@@ -1,0 +1,93 @@
+---
+# 노드 기본. 항목 하나 = 목록 한 칸.
+# kind: A 기록 / B 설정 대조 / C 상태 측정 / D 노드 밖·노드 간
+# sym: true 이면 같은 그룹 노드끼리 값이 같은지도 본다.
+precheck_base_items:
+  - id: base.hostname
+    name: hostname
+    kind: A
+    value: |-
+      {{ ansible_facts.hostname | default('') }}
+
+  - id: base.ip_public
+    name: public ip
+    kind: A
+    value: |-
+      {{ (ansible_facts[precheck_if_public | replace('-', '_')] | default({})).get('ipv4', {}).get('address', '') }}
+
+  - id: base.ip_private
+    name: private ip
+    kind: A
+    value: |-
+      {{ (ansible_facts[precheck_if_private | replace('-', '_')] | default({})).get('ipv4', {}).get('address', '') }}
+
+  - id: base.ip_mgmt
+    name: mgmt ip (BMC)
+    kind: D
+    cmd: |-
+      ipmitool lan print 1 | awk -F': ' '/^IP Address  /{print $2}'
+
+  - id: base.dc
+    name: dc
+    kind: A
+    value: |-
+      {{ precheck_dc }}
+
+  - id: base.vendor
+    name: 제조사
+    kind: A
+    sym: true
+    value: |-
+      {{ ansible_facts.system_vendor | default('') }}
+
+  - id: base.model
+    name: model
+    kind: A
+    sym: true
+    value: |-
+      {{ ansible_facts.product_name | default('') }}
+
+  - id: base.os
+    name: os
+    kind: B
+    sym: true
+    value: |-
+      {{ ansible_facts.distribution | default('') }} {{ ansible_facts.distribution_version | default('') }}
+
+  - id: base.kernel
+    name: kernel
+    kind: B
+    sym: true
+    value: |-
+      {{ ansible_facts.kernel | default('') }}
+
+  - id: base.accounts
+    name: 계정, uid
+    kind: A
+    sym: true
+    value: |-
+      {% for u, f in (ansible_facts.getent_passwd | default({})).items() if f[1] | int >= 1000 and f[1] | int < 65534 %}{{ u }}={{ f[1] }} {% endfor %}
+
+  - id: base.psu_redundancy
+    name: 전원 이중화
+    kind: D
+    cmd: |-
+      ipmitool sdr type "Power Supply" | awk -F'|' '{gsub(/ /,"",$1); gsub(/^ +| +$/,"",$5); printf "%s=%s ", $1, $5}' | grep .
+
+  - id: base.sensors_bad
+    name: 전원/센서 (ok 가 아닌 것 수)
+    kind: C
+    cmd: |-
+      ipmitool sdr elist | awk -F'|' '{gsub(/ /,"",$3)} $3!="ok" && $3!="ns" {n++} END{print n+0}'
+
+  - id: base.bmc_fw
+    name: bmc fw
+    kind: A
+    sym: true
+    cmd: |-
+      ipmitool mc info | awk -F': ' '/^Firmware Revision/{print $2}'
+
+  - id: base.bmc_reach
+    name: bmc/ipmi 접속 (노드 안에서)
+    kind: D
+    cmd: ipmitool mc info >/dev/null 2>&1 && echo ok

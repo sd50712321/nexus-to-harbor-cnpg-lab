@@ -1,0 +1,17 @@
+# Kyverno {{ kyverno_chart_version }} ({{ kyverno_version }}) — Ansible 이 생성. 폐쇄망.
+global:
+  image:
+    # 차트 기본값 reg.kyverno.io 는 ghcr.io 의 pull-through 캐시다. 미러에는 ghcr.io/kyverno/* 로 넣었으므로
+    # 전 구성요소를 ghcr.io 로 돌린다 (containerd certs.d 가 ghcr.io → 내부 미러).
+    registry: ghcr.io
+
+# 랩은 단일 복제. 운영은 admissionController.replicas 3 (webhook 이 내려가면 failurePolicy 에 따라
+# 파드 생성이 막히거나(Fail) 정책이 빠진 채 생성된다(Ignore)).
+admissionController:
+  replicas: 1
+backgroundController:
+  replicas: 1
+cleanupController:
+  replicas: 1
+reportsController:
+  replicas: 1

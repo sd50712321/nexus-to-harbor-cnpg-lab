@@ -1,0 +1,13 @@
+---
+# 적용 role. 점검 role(precheck_os)과 같은 변수 node_sysctl 을 읽는다.
+- name: sysctl 값 넣기 (파일에 적고 바로 반영)
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: "{{ node_sysctl_file }}"
+    sysctl_set: true
+    state: present
+    reload: true
+  loop: "{{ node_sysctl | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}={{ item.value }}"

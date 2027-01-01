@@ -1,0 +1,224 @@
+=== R0 기준 (백업 A)
+DB 컴포넌트(태그) 14
+DB 자산 BLOB 63개 77.2MB
+DB 자산 MANIFEST 45개 0.1MB
+DB 자산 TAG_LIST 1개 0.0MB
+DB asset_blob 109개 77.3MB, 그중 자산이 가리키지 않는 것 0개 0.0MB
+DB soft_deleted_blobs 0개
+DB blob_store_metrics 111개 80.3MB
+디스크 82MB, bytes 파일 111개, deleted=true 0개
+pushed dbr:1 (5MB)
+keep:1 태그 삭제 204
+run gc-0 -> 204 | 결과 OK (WAITING) 2s
+run Cleanup unused docker blobs from nexus -> 204 | 결과 OK (WAITING) 2s
+=== R1 백업 A 뒤에: dbr:1 올림, keep:1 삭제+GC+blob 정리 (compact 전)
+DB 컴포넌트(태그) 14
+DB 자산 BLOB 65개 82.2MB
+DB 자산 MANIFEST 45개 0.1MB
+DB 자산 TAG_LIST 1개 0.0MB
+DB asset_blob 111개 82.3MB, 그중 자산이 가리키지 않는 것 0개 0.0MB
+DB soft_deleted_blobs 16개
+DB blob_store_metrics 129개 92.5MB
+디스크 94MB, bytes 파일 129개, deleted=true 16개
+=== R1 재확인 (재시작만 됨, DB 교체 전)
+DB 컴포넌트(태그) 14
+DB 자산 BLOB 65개 82.2MB
+DB 자산 MANIFEST 45개 0.1MB
+DB 자산 TAG_LIST 1개 0.0MB
+DB asset_blob 111개 82.3MB, 그중 자산이 가리키지 않는 것 0개 0.0MB
+DB soft_deleted_blobs 16개
+DB blob_store_metrics 129개 92.5MB
+디스크 94MB, bytes 파일 129개, deleted=true 16개
+DB 교체함 09:54:54
+Nexus 올라옴 09:56:04
+=== R2 DB 를 백업 A 로 되돌림 (blob store 는 R1 그대로)
+DB 컴포넌트(태그) 14
+DB 자산 BLOB 63개 77.2MB
+DB 자산 MANIFEST 45개 0.1MB
+DB 자산 TAG_LIST 1개 0.0MB
+DB asset_blob 109개 77.3MB, 그중 자산이 가리키지 않는 것 0개 0.0MB
+DB soft_deleted_blobs 0개
+DB blob_store_metrics 111개 80.3MB
+디스크 94MB, bytes 파일 129개, deleted=true 16개
+time="2026-12-17T09:56:33Z" level=fatal msg="initializing source docker://10.20.10.14:30501/keep:1: reading manifest 1 in 10.20.10.14:30501/keep: manifest unknown"
+pull keep:1 -> 2
+rm: cannot remove '/tmp/pl': Operation not permitted
+time="2026-12-17T09:56:33Z" level=fatal msg="initializing source docker://10.20.10.14:30501/dbr:1: reading manifest 1 in 10.20.10.14:30501/dbr: manifest unknown"
+pull dbr:1 -> 2
+{"ok":true,"id":"632c7946-9109-4871-a07d-34f063d87f14","msg":null}
+{"ok":true,"id":"58afd4da-e618-41f1-b650-c4a7111e8dee","msg":null}
+run reconcile-dry -> 204 | 결과 OK (WAITING) 2s
+--- reconcile dry run 로그
+   1 09:56:51,614+0000 INFO  org.sonatype.nexus.blobstore.restore.datastore.RestoreMetadataTask - Task complete
+   1 09:56:51,614+0000 INFO  org.sonatype.nexus.blobstore.restore.datastore.DefaultIntegrityCheckStrategy - Elapsed time: 0s, processed: 17, failed integrity check: 0
+   1 09:56:51,593+0000 INFO  org.sonatype.nexus.blobstore.restore.datastore.DefaultIntegrityCheckStrategy - Checking integrity of assets in repository 'dp' with blob store 'default'
+   1 09:56:51,593+0000 INFO  com.sonatype.nexus.blobstore.restore.nuget.internal.NugetIntegrityCheckStrategy - Checking integrity of assets in repository 'nuget-hosted' with blob store 'default'
+   1 09:56:51,592+0000 INFO  org.sonatype.nexus.blobstore.restore.datastore.DefaultIntegrityCheckStrategy - Checking integrity of assets in repository 'maven-releases' with blob store 'default'
+   1 09:56:51,592+0000 INFO  com.sonatype.nexus.blobstore.restore.nuget.internal.NugetIntegrityCheckStrategy - Checking integrity of assets in repository 'nuget.org-proxy' with blob store 'default'
+   1 09:56:51,591+0000 INFO  org.sonatype.nexus.blobstore.restore.datastore.DefaultIntegrityCheckStrategy - Elapsed time: 0s, processed: 92, failed integrity check: 2
+   1 09:56:51,496+0000 WARN  org.sonatype.nexus.blobstore.restore.datastore.DefaultIntegrityCheckStrategy - Blob properties marked as deleted for asset '/v2/keep/manifests/1'. Will be removed on next compact.
+   1 09:56:51,496+0000 INFO  org.sonatype.nexus.blobstore.restore.datastore.RestoreMetadataTask - ::DRY RUN:: Removing asset /v2/keep/manifests/1 from repository dh, blob integrity check failed
+   1 09:56:51,483+0000 WARN  org.sonatype.nexus.blobstore.restore.datastore.DefaultIntegrityCheckStrategy - Blob properties marked as deleted for asset '/v2/keep/manifests/sha256:…'. Will be removed on next compact.
+   1 09:56:51,483+0000 INFO  org.sonatype.nexus.blobstore.restore.datastore.RestoreMetadataTask - ::DRY RUN:: Removing asset /v2/keep/manifests/sha256:… from repository dh, blob integrity check failed
+   1 09:56:51,334+0000 INFO  org.sonatype.nexus.blobstore.restore.datastore.DefaultIntegrityCheckStrategy - Checking integrity of assets in repository 'dh' with blob store 'default'
+   1 09:56:51,333+0000 INFO  org.sonatype.nexus.blobstore.restore.datastore.DefaultIntegrityCheckStrategy - Checking integrity of assets in repository 'maven-central' with blob store 'default'
+   1 09:56:51,326+0000 INFO  org.sonatype.nexus.blobstore.restore.datastore.DefaultIntegrityCheckStrategy - Checking integrity of assets in repository 'maven-snapshots' with blob store 'default'
+   1 09:56:51,320+0000 INFO  org.sonatype.nexus.blobstore.restore.datastore.RestoreMetadataTask - ::DRY RUN:: Elapsed time: 0s, processed: 129, un-deleted: 2
+   1 09:56:51,320+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - Skipping as asset already exists, blob store: default, repository: dp, path: /v2/app/manifests/v1, blob name: /v2/app/manifests/v1, blob id: <blobid>
+   1 09:56:51,318+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - ::DRY RUN::  Restored asset, blob store: default, repository: dh, path: /v2/legacy/manifests/sha256:…, blob name: /v2/legacy/manifests/sha256:1c51f804efc47a64b
+   1 09:56:51,318+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - ::DRY RUN::  Deleting asset as component is required but is not found, blob store: default, repository: dh, path: /v2/legacy/manifests/sha256:…, blob name: /v2
+   1 09:56:51,310+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - ::DRY RUN::  Restored asset, blob store: default, repository: dh, path: /v2/multi/manifests/sha256:…, blob name: /v2/multi/manifests/sha256:ac18ad42e44544cb448
+   1 09:56:51,308+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - ::DRY RUN::  Deleting asset as component is required but is not found, blob store: default, repository: dh, path: /v2/multi/manifests/sha256:…, blob name: /v2/
+   1 09:56:51,304+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - Skipping as asset already exists, blob store: default, repository: dh, path: /v2/dbt/manifests/2, blob name: /v2/dbt/manifests/2, blob id: <blobid>
+   1 09:56:51,301+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - ::DRY RUN::  Restored asset, blob store: default, repository: dh, path: /v2/multi/manifests/sha256:…, blob name: /v2/multi/manifests/sha256:54115f0f72f9c52a1c9
+   1 09:56:51,299+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - ::DRY RUN::  Deleting asset as component is required but is not found, blob store: default, repository: dh, path: /v2/multi/manifests/sha256:…, blob name: /v2/
+   1 09:56:51,294+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - ::DRY RUN::  Restored asset, blob store: default, repository: dh, path: /v2/dbr/manifests/1, blob name: /v2/dbr/manifests/1, blob id: <blobid>
+   1 09:56:51,292+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - Skipping as asset already exists, blob store: default, repository: dh, path: /v2/multi/manifests/3.21, blob name: /v2/multi/manifests/3.21, blob id: <blobid>
+   1 09:56:51,289+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - Skipping as asset already exists, blob store: default, repository: dh, path: /v2/-/blobs/sha256:…, blob name: /v2/-/blobs/sha256:76acc992b96ede9fb8830bb62083d7
+   1 09:56:51,285+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - ::DRY RUN::  Restored asset, blob store: default, repository: dh, path: /v2/multi/manifests/sha256:…, blob name: /v2/multi/manifests/sha256:de1c975c32524ffd447
+   1 09:56:51,285+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - ::DRY RUN::  Deleting asset as component is required but is not found, blob store: default, repository: dh, path: /v2/multi/manifests/sha256:…, blob name: /v2/
+   1 09:56:51,282+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - Skipping as asset already exists, blob store: default, repository: dh, path: /v2/-/blobs/sha256:…, blob name: /v2/-/blobs/sha256:ed505ea35c3e6e5173afb23c1448ae
+   1 09:56:51,267+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - Skipping as asset already exists, blob store: default, repository: dh, path: /v2/-/blobs/sha256:…, blob name: /v2/-/blobs/sha256:c5c81fb2d6561de4a348b629563c20
+   1 09:56:51,264+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - Skipping as asset already exists, blob store: default, repository: dh, path: /v2/-/blobs/sha256:…, blob name: /v2/-/blobs/sha256:cef4fa321f5fdd0352eede9130b675
+   1 09:56:51,262+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - Skipping as asset already exists, blob store: default, repository: dh, path: /v2/-/blobs/sha256:…, blob name: /v2/-/blobs/sha256:83b176f2346828fe9ed34c4eee797b
+   1 09:56:51,259+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - Skipping as asset already exists, blob store: default, repository: dh, path: /v2/-/blobs/sha256:…, blob name: /v2/-/blobs/sha256:5c0fef94180acfb6349b980447dabf
+   1 09:56:51,254+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - ::DRY RUN::  Restored asset, blob store: default, repository: dh, path: /v2/multi/manifests/sha256:…, blob name: /v2/multi/manifests/sha256:bc21487101ae4717250
+   1 09:56:51,254+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - ::DRY RUN::  Deleting asset as component is required but is not found, blob store: default, repository: dh, path: /v2/multi/manifests/sha256:…, blob name: /v2/
+   1 09:56:51,251+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - Skipping as asset already exists, blob store: default, repository: dh, path: /v2/-/blobs/sha256:…, blob name: /v2/-/blobs/sha256:85669f45edf8a72af7311a13695486
+   1 09:56:51,246+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - ::DRY RUN::  Restored asset, blob store: default, repository: dh, path: /v2/multi/manifests/sha256:…, blob name: /v2/multi/manifests/sha256:a3dd8200e8cc2dab771
+   1 09:56:51,246+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - ::DRY RUN::  Deleting asset as component is required but is not found, blob store: default, repository: dh, path: /v2/multi/manifests/sha256:…, blob name: /v2/
+   1 09:56:51,241+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - ::DRY RUN::  Restored asset, blob store: default, repository: dh, path: /v2/multi/manifests/sha256:…, blob name: /v2/multi/manifests/sha256:d35a5063a5548e8949e
+   1 09:56:51,241+0000 INFO  com.sonatype.nexus.blobstore.restore.internal.datastore.DockerRestoreBlobStrategy - ::DRY RUN::  Deleting asset as component is required but is not found, blob store: default, repository: dh, path: /v2/multi/manifests/sha256:…, blob name: /v2/
+=== R3 reconcile dry run 뒤 (바뀌면 안 됨)
+DB 컴포넌트(태그) 14
+DB 자산 BLOB 63개 77.2MB
+DB 자산 MANIFEST 45개 0.1MB
+DB 자산 TAG_LIST 1개 0.0MB
+DB asset_blob 109개 77.3MB, 그중 자산이 가리키지 않는 것 0개 0.0MB
+DB soft_deleted_blobs 0개
+DB blob_store_metrics 111개 80.3MB
+디스크 94MB, bytes 파일 129개, deleted=true 16개
+run reconcile -> 204 | 결과 OK (WAITING) 2s
+--- reconcile 실제 실행 로그 요약
+  77 INFO  DockerRestoreBlobStrategy: Skipping as asset already exists
+  34 INFO  DockerRestoreBlobStrategy:  Restored asset
+  32 INFO  DockerRestoreBlobStrategy: Restoring a v2 generated asset/component: <매니페스트>
+  30 INFO  DockerRestoreBlobStrategy:  Deleting asset as component is required but is not found
+   5 INFO  DefaultIntegrityCheckStrategy: Checking integrity of assets in repository X with blob store 'default'
+   2 INFO  NugetIntegrityCheckStrategy: Checking integrity of assets in repository X with blob store 'default'
+   2 INFO  DockerRestoreBlobStrategy: Restoring a v2 generated asset/component: <층>
+   1 WARN  FileBlobStore: Soft-deleted blob still in use, un-deleting blob id: a1b0999a-0397-4efe-8aad-3357ed1181c4, deleted reason: Removing unused asset blob
+   1 WARN  FileBlobStore: Soft-deleted blob still in use, un-deleting blob id: 6dd9005e-4416-4a2b-965a-6a8aac7e0bf2, deleted reason: Removing unused asset blob
+   1 INFO  RestoreMetadataTask: processed: 129, un-deleted: 2
+   1 INFO  RestoreMetadataTask: Will process all blobs
+   1 INFO  RestoreMetadataTask: Task complete
+   1 INFO  DefaultIntegrityCheckStrategy: processed: 96, failed integrity check: 0
+   1 INFO  DefaultIntegrityCheckStrategy: processed: 17, failed integrity check: 0
+=== R4 reconcile 실제 실행 뒤
+DB 컴포넌트(태그) 15
+DB 자산 BLOB 65개 82.2MB
+DB 자산 MANIFEST 47개 0.1MB
+DB 자산 TAG_LIST 1개 0.0MB
+DB asset_blob 113개 82.3MB, 그중 자산이 가리키지 않는 것 0개 0.0MB
+DB soft_deleted_blobs 0개
+DB blob_store_metrics 111개 80.3MB
+디스크 94MB, bytes 파일 129개, deleted=true 14개
+pull keep:1 -> 0
+pull dbr:1 -> 0
+pull app:v1 -> 0
+app:v1 app:v2 app:latest broken:1 keep:1 policy:new oci:1 multi:3.21 legacy:s1 dbt:2 dbr:1
+--- reconcile 뒤 매니페스트 자산의 메타데이터 (lastDownloaded 없음 / 전체)
+5/38
+/v2/keep/manifests/sha256:65ed8f3d…	2026-12-17T09:23:59.766+00:00	2026-12-17T09:13:16.116+00:00	admin
+/v2/keep/manifests/1	2026-12-17T09:58:16.984+00:00	2026-12-17T09:13:16.123+00:00	admin
+/v2/policy/manifests/new	2026-12-17T09:18:46.033+00:00	2026-12-17T09:13:21.259+00:00	admin
+/v2/dbr/manifests/sha256:c4bf83d4…	-	2026-12-17T09:57:42.193+00:00	admin
+/v2/policy/manifests/sha256:abd79473…	2026-12-17T09:23:59.792+00:00	2026-12-17T09:57:42.576+00:00	admin
+/v2/dbr/manifests/1	2026-12-17T09:58:17.592+00:00	2026-12-17T09:57:43.069+00:00	admin
+run compact -> 204 | 결과 OK (WAITING) 2s
+--- compact 로그
+   1 INFO  FileBlobStore: Removed 0 empty directories from /nexus-data/blobs/default/content/directpath
+   1 INFO  FileBlobStore: Begin deleted blobs processing before 2026-12-17T09:58:46.726824229Z
+   1 INFO  CompactBlobStoreTask: Task complete
+=== R5 compact (DB 의 soft_deleted_blobs 는 0, 디스크에는 삭제 표시 14개)
+DB 컴포넌트(태그) 15
+DB 자산 BLOB 65개 82.2MB
+DB 자산 MANIFEST 47개 0.1MB
+DB 자산 TAG_LIST 1개 0.0MB
+DB asset_blob 113개 82.3MB, 그중 자산이 가리키지 않는 것 0개 0.0MB
+DB soft_deleted_blobs 0개
+DB blob_store_metrics 111개 80.3MB
+디스크 94MB, bytes 파일 129개, deleted=true 14개
+{"ok":true,"id":"c596626c-ac32-45c3-b69e-df85681c77fc","msg":null}
+run recalc -> 204 | 결과 OK (WAITING) 2s
+--- recalc 로그
+   1 INFO  RecalculateBlobStoreSizeTask: successfully processed blob store 'default'
+   1 INFO  RecalculateBlobStoreSizeTask: processing blob store 'default'
+   1 INFO  RecalculateBlobStoreSizeTask: finished task 'recalculate blob store storage for 'default'' - processed blob stores : 1
+   1 INFO  RecalculateBlobStoreSizeTask: Task complete
+   1 INFO  RecalculateBlobStoreSizeTask: Re-calculating size metrics on blob store 'default', size : 96985649 - blobs count : 129
+=== R6 Recalculate blob store storage 뒤
+DB 컴포넌트(태그) 15
+DB 자산 BLOB 65개 82.2MB
+DB 자산 MANIFEST 47개 0.1MB
+DB 자산 TAG_LIST 1개 0.0MB
+DB asset_blob 113개 82.3MB, 그중 자산이 가리키지 않는 것 0개 0.0MB
+DB soft_deleted_blobs 0개
+DB blob_store_metrics 129개 92.5MB
+디스크 94MB, bytes 파일 129개, deleted=true 14개
+지울 blob: default@ad729227-6acb-4869-9e42-39d765e7034f
+content/vol-13/chap-12/ad729227-6acb-4869-9e42-39d765e7034f.bytes
+content/vol-13/chap-12/ad729227-6acb-4869-9e42-39d765e7034f.properties
+파일 삭제함
+run reconcile-dry -> 204 | 결과 OK (WAITING) 2s
+--- dry run 요약
+   1 WARN  FileBlobStore: Attempt to access non-existent blob attributes file /nexus-data/blobs/default/content/vol-13/chap-12/ad729227-6acb-4869-9e42-39d765e7034f.properties for blob ad729227-6acb-4869-9e42-39d765e7034f
+   1 INFO  RestoreMetadataTask: Will process all blobs
+   1 INFO  RestoreMetadataTask: Task complete
+   1 INFO  RestoreMetadataTask: ::DRY RUN:: processed: 128, un-deleted: 0
+   1 INFO  RestoreMetadataTask: ::DRY RUN:: Removing asset <층> from repository dh, blob integrity check failed
+   1 INFO  RestoreMetadataTask: ::DRY RUN:: Actions will be logged, but no changes will be made.
+   1 INFO  NugetIntegrityCheckStrategy: Checking integrity of assets in repository 'nuget.org-proxy' with blob store 'default'
+   1 INFO  NugetIntegrityCheckStrategy: Checking integrity of assets in repository 'nuget-hosted' with blob store 'default'
+   1 INFO  DefaultIntegrityCheckStrategy: processed: 96, failed integrity check: 1
+   1 INFO  DefaultIntegrityCheckStrategy: processed: 17, failed integrity check: 0
+   1 INFO  DefaultIntegrityCheckStrategy: Checking integrity of assets in repository 'maven-snapshots' with blob store 'default'
+   1 INFO  DefaultIntegrityCheckStrategy: Checking integrity of assets in repository 'maven-releases' with blob store 'default'
+   1 INFO  DefaultIntegrityCheckStrategy: Checking integrity of assets in repository 'maven-central' with blob store 'default'
+   1 INFO  DefaultIntegrityCheckStrategy: Checking integrity of assets in repository 'dp' with blob store 'default'
+   1 INFO  DefaultIntegrityCheckStrategy: Checking integrity of assets in repository 'dh' with blob store 'default'
+   1 ERROR DefaultIntegrityCheckStrategy: Blob properties missing for asset '<층>'.
+run reconcile -> 204 | 결과 OK (WAITING) 2s
+--- 실제 실행 요약
+   1 WARN  FileBlobStore: Attempt to access non-existent blob attributes file /nexus-data/blobs/default/content/vol-13/chap-12/ad729227-6acb-4869-9e42-39d765e7034f.properties for blob ad729227-6acb-4869-9e42-39d765e7034f
+   1 INFO  RestoreMetadataTask: processed: 128, un-deleted: 0
+   1 INFO  RestoreMetadataTask: Will process all blobs
+   1 INFO  RestoreMetadataTask: Task complete
+   1 INFO  RestoreMetadataTask: Removing asset <층> from repository dh, blob integrity check failed
+   1 INFO  NugetIntegrityCheckStrategy: Checking integrity of assets in repository 'nuget.org-proxy' with blob store 'default'
+   1 INFO  NugetIntegrityCheckStrategy: Checking integrity of assets in repository 'nuget-hosted' with blob store 'default'
+   1 INFO  DefaultIntegrityCheckStrategy: processed: 96, failed integrity check: 1
+   1 INFO  DefaultIntegrityCheckStrategy: processed: 17, failed integrity check: 0
+   1 INFO  DefaultIntegrityCheckStrategy: Checking integrity of assets in repository 'maven-snapshots' with blob store 'default'
+   1 INFO  DefaultIntegrityCheckStrategy: Checking integrity of assets in repository 'maven-releases' with blob store 'default'
+   1 INFO  DefaultIntegrityCheckStrategy: Checking integrity of assets in repository 'maven-central' with blob store 'default'
+   1 INFO  DefaultIntegrityCheckStrategy: Checking integrity of assets in repository 'dp' with blob store 'default'
+   1 INFO  DefaultIntegrityCheckStrategy: Checking integrity of assets in repository 'dh' with blob store 'default'
+   1 ERROR DefaultIntegrityCheckStrategy: Blob properties missing for asset '<층>'.
+=== R7 살아 있는 층 파일을 디스크에서 지운 뒤 reconcile
+DB 컴포넌트(태그) 15
+DB 자산 BLOB 64개 77.2MB
+DB 자산 MANIFEST 47개 0.1MB
+DB 자산 TAG_LIST 1개 0.0MB
+DB asset_blob 113개 82.3MB, 그중 자산이 가리키지 않는 것 1개 5.0MB
+DB soft_deleted_blobs 0개
+DB blob_store_metrics 129개 92.5MB
+디스크 89MB, bytes 파일 128개, deleted=true 14개
+broken	1	2026-12-17	admin	10.20.10.10	2026-12-17	2.2MB	BROKEN(layer sha256:96fe69a84101)
+dbr	1	2026-12-17	admin	10.20.10.10	2026-12-17	2.2MB	BROKEN(layer sha256:fb86e51a564a)
+# 태그에서 닿지 않는 것 (Docker GC 태스크가 지울 대상)
+매니페스트 0개, 층·config 0개 0.0MB
+jq: error (at <stdin>:0): Cannot index array with string "id"
+태스크 없음: plan-dry
+--- Verify and Repair (dry run) 로그
+ls: cannot access '/nexus-data/log/tasks/blobstore.planReconciliation-*': No such file or directory

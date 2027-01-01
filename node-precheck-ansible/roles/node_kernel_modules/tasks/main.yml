@@ -1,0 +1,8 @@
+---
+# 적용 role. 점검 role(precheck_os)과 같은 변수 node_kernel_modules 를 읽는다.
+- name: 커널 모듈 올리고 부팅 때도 올라오게 하기
+  community.general.modprobe:
+    name: "{{ item }}"
+    state: present
+    persistent: present
+  loop: "{{ node_kernel_modules }}"

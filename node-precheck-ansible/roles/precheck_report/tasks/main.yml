@@ -1,0 +1,74 @@
+---
+# 모든 노드의 결과를 모아 파일로 쓰고, 마지막에 한 번만 실패 처리한다.
+
+- name: 노드별 요약을 fact 로 남기기 (AWX 의 fact 저장을 켜면 호스트 화면에서 보인다)
+  ansible.builtin.set_fact:
+    precheck_summary:
+      at: "{{ now(utc=true, fmt='%Y-%m-%dT%H:%M:%SZ') }}"
+      fail: "{{ precheck_results | default([]) | selectattr('status', 'eq', 'FAIL') | map(attribute='id') | list }}"
+      na: "{{ precheck_results | default([]) | selectattr('status', 'eq', 'NA') | map(attribute='id') | list }}"
+      values: "{{ dict(precheck_results | default([]) | map(attribute='id') | zip(precheck_results | default([]) | map(attribute='actual'))) }}"
+    cacheable: true
+
+- name: 대칭성 비교에 쓸 묶음 이름 굳히기
+  ansible.builtin.set_fact:
+    _precheck_group: "{{ precheck_group }}"
+
+- name: 모으기, 쓰기, 판정
+  run_once: true
+  delegate_to: localhost
+  become: false
+  block:
+    - name: 전 노드 결과 모으기
+      ansible.builtin.set_fact:
+        _all: "{{ dict(ansible_play_hosts_all | zip(ansible_play_hosts_all | map('extract', hostvars) | map(attribute='precheck_results', default=[]))) }}"
+        _grp: "{{ dict(ansible_play_hosts_all | zip(ansible_play_hosts_all | map('extract', hostvars) | map(attribute='_precheck_group', default='?'))) }}"
+
+    - name: 노드 간 비교 (대칭성)
+      ansible.builtin.set_fact:
+        _cross: "{{ _all | precheck_cross(_grp) }}"
+
+    - name: 출력 디렉터리
+      ansible.builtin.file:
+        path: "{{ precheck_out_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: 항목 한 줄씩 (host, id, 판정, 기대값, 실제값)
+      ansible.builtin.copy:
+        content: "{{ _all | precheck_csv_long(_cross) }}"
+        dest: "{{ precheck_out_dir }}/precheck-long.csv"
+        mode: "0644"
+
+    - name: 노드 한 줄, 항목 한 열
+      ansible.builtin.copy:
+        content: "{{ _all | precheck_csv_wide }}"
+        dest: "{{ precheck_out_dir }}/precheck-wide.csv"
+        mode: "0644"
+
+    - name: 원본 JSON
+      ansible.builtin.copy:
+        content: "{{ {'hosts': _all, 'cross': _cross} | to_nice_json }}"
+        dest: "{{ precheck_out_dir }}/precheck.json"
+        mode: "0644"
+
+    - name: FAIL 줄 모으기
+      ansible.builtin.set_fact:
+        _fail_lines: "{{ _all | precheck_fail_lines(_cross) }}"
+
+    - name: AWX job 결과에 붙이기
+      ansible.builtin.set_stats:
+        data:
+          precheck_fail_count: "{{ _fail_lines | length }}"
+          precheck_fails: "{{ _fail_lines }}"
+
+    - name: FAIL 목록 보여 주기
+      ansible.builtin.debug:
+        var: _fail_lines
+
+    - name: FAIL 이 있으면 여기서 한 번만 실패
+      ansible.builtin.assert:
+        that: _fail_lines | length == 0
+        fail_msg: "FAIL {{ _fail_lines | length }}건. {{ precheck_out_dir }}/precheck-long.csv 를 본다."
+        success_msg: "FAIL 없음"
+      when: precheck_fail_on_fail | bool

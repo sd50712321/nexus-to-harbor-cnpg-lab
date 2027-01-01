@@ -1,0 +1,61 @@
+=== S0 시작
+DB ????(??) 13
+DB ?? BLOB 61? 72.2MB
+DB ?? MANIFEST 43? 0.1MB
+DB ?? TAG_LIST 1? 0.0MB
+DB asset_blob 105? 72.2MB, ?? ??? ???? ?? ? 0? 0.0MB
+DB soft_deleted_blobs 0?
+DB blob_store_metrics 107? 75.2MB
+디스크 76MB, bytes 파일 107개, deleted=true 0개
+pushed dbt:1 (5MB)
+pushed dbt:2 (5MB)
+pushed dbt:2 (5MB)
+=== S1 dbt:1, dbt:2 올림 (dbt:2 는 한 번 덮어씀)
+DB ????(??) 15
+DB ?? BLOB 67? 87.2MB
+DB ?? MANIFEST 48? 0.1MB
+DB ?? TAG_LIST 1? 0.0MB
+DB asset_blob 117? 87.3MB, ?? ??? ???? ?? ? 1? 0.0MB
+DB soft_deleted_blobs 26?
+DB blob_store_metrics 145? 107.5MB
+디스크 109MB, bytes 파일 145개, deleted=true 26개
+dbt:1 태그 삭제 204
+=== S2 dbt:1 태그 삭제
+DB ????(??) 14
+DB ?? BLOB 67? 87.2MB
+DB ?? MANIFEST 47? 0.1MB
+DB ?? TAG_LIST 1? 0.0MB
+DB asset_blob 117? 87.3MB, ?? ??? ???? ?? ? 2? 0.0MB
+DB soft_deleted_blobs 26?
+DB blob_store_metrics 145? 107.5MB
+디스크 109MB, bytes 파일 145개, deleted=true 26개
+run gc-0 -> 204 | 결과 OK (WAITING) 2s
+=== S3 Docker GC (offset 0)
+DB ????(??) 14
+DB ?? BLOB 63? 77.2MB
+DB ?? MANIFEST 45? 0.1MB
+DB ?? TAG_LIST 1? 0.0MB
+DB asset_blob 117? 87.3MB, ?? ??? ???? ?? ? 8? 10.0MB
+DB soft_deleted_blobs 26?
+DB blob_store_metrics 145? 107.5MB
+디스크 109MB, bytes 파일 145개, deleted=true 26개
+run Cleanup unused docker blobs from nexus -> 204 | 결과 OK (WAITING) 2s
+=== S4 Cleanup unused asset blobs (지연 0분)
+DB ????(??) 14
+DB ?? BLOB 63? 77.2MB
+DB ?? MANIFEST 45? 0.1MB
+DB ?? TAG_LIST 1? 0.0MB
+DB asset_blob 109? 77.3MB, ?? ??? ???? ?? ? 0? 0.0MB
+DB soft_deleted_blobs 34?
+DB blob_store_metrics 145? 107.5MB
+디스크 109MB, bytes 파일 145개, deleted=true 34개
+run compact -> 204 | 결과 OK (WAITING) 2s
+=== S5 compact
+DB ????(??) 14
+DB ?? BLOB 63? 77.2MB
+DB ?? MANIFEST 45? 0.1MB
+DB ?? TAG_LIST 1? 0.0MB
+DB asset_blob 109? 77.3MB, ?? ??? ???? ?? ? 0? 0.0MB
+DB soft_deleted_blobs 0?
+DB blob_store_metrics 111? 80.3MB
+디스크 82MB, bytes 파일 111개, deleted=true 0개

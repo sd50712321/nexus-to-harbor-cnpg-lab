@@ -1,0 +1,11 @@
+---
+# 워커에만 해당하는 값 (예시)
+precheck_data_disks: [sdb, sdc]
+precheck_data_mounts: [/data]
+
+# 그룹별 기대값은 precheck_expect_group 에 적는다 (all.yml 의 precheck_expect 위에 덮인다).
+precheck_expect_group:
+  cpu.total: {ge: 16}
+  mem.total_gb: {ge: 60}
+  disk.fs: {all_eq: xfs}
+  disk.data_size_kinds: {eq: 1}

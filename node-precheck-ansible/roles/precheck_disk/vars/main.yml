@@ -1,0 +1,181 @@
+---
+# 디스크
+# 여러 장치가 있는 항목은 "이름=값 이름=값" 한 칸으로 적는다. 판정은 all_eq / all_le 로 한다.
+# NVMe SMART 값 하나를 장치마다 읽는 틀. FIELD 자리에 항목 이름을 넣어 쓴다.
+_dd: |-
+  {{ precheck_data_disks | join(' ') }}
+_dm: |-
+  {{ precheck_data_mounts | join(' ') }}
+_nvme_smart: |-
+  n=0; for d in /dev/nvme[0-9]*n1; do [ -e "$d" ] || continue; n=1; printf "%s=%s " "${d##*/}" "$(nvme smart-log "$d" -o json | python3 -c 'import json,sys; print(json.load(sys.stdin)["FIELD"])')"; done; [ $n = 1 ]
+precheck_disk_items:
+  - id: disk.os_size
+    name: OS disk 용량
+    kind: B
+    sym: true
+    value: |-
+      {{ (ansible_facts.devices | default({})).get(precheck_os_disk, {}).get('size', '') }}
+
+  - id: disk.os_count
+    name: OS disk 수량 (/ 를 받치는 디스크 수)
+    kind: B
+    sym: true
+    cmd: |-
+      lsblk -lsno NAME,TYPE "$(findmnt -no SOURCE /)" | awk '$2=="disk"' | wc -l
+
+  - id: disk.data_raid
+    name: data disk raid (소프트웨어 RAID)
+    kind: A
+    cmd: |-
+      awk '/^md/{printf "%s=%s ", $1, $4}' /proc/mdstat 2>/dev/null | grep . || echo md없음
+
+  - id: disk.data_type
+    name: data disk type
+    kind: A
+    sym: true
+    value: |-
+      {% for d in precheck_data_disks %}{% set f = (ansible_facts.devices | default({})).get(d, {}) %}{{ d }}={{ 'ssd' if f.get('rotational') == '0' else 'hdd' }} {% endfor %}
+
+  - id: disk.fs
+    name: filesystem
+    kind: B
+    value: |-
+      {% for m in precheck_data_mounts %}{% set f = ansible_facts.mounts | default([]) | selectattr('mount', 'eq', m) | first | default({}) %}{{ m }}={{ f.get('fstype', '없음') }} {% endfor %}
+
+  - id: disk.used_pct
+    name: disk free (사용 %)
+    kind: C
+    value: |-
+      {% for m in ['/'] + precheck_data_mounts %}{% set f = ansible_facts.mounts | default([]) | selectattr('mount', 'eq', m) | first | default({}) %}{{ m }}={{ ((1 - f.get('size_available', 0) / f.get('size_total', 1)) * 100) | round | int }} {% endfor %}
+
+  - id: disk.nvme.critical_warning
+    name: critical_warning
+    kind: C
+    cmd: |-
+      {{ _nvme_smart | replace('FIELD', 'critical_warning') }}
+
+  - id: disk.nvme.media_errors
+    name: media_errors
+    kind: C
+    cmd: |-
+      {{ _nvme_smart | replace('FIELD', 'media_errors') }}
+
+  - id: disk.nvme.percentage_used
+    name: percentage_used
+    kind: C
+    cmd: |-
+      {{ _nvme_smart | replace('FIELD', 'percent_used') }}
+
+  - id: disk.nvme.temperature_k
+    name: temp (켈빈)
+    kind: C
+    cmd: |-
+      {{ _nvme_smart | replace('FIELD', 'temperature') }}
+
+  - id: disk.nvme.available_spare
+    name: available_spare
+    kind: C
+    cmd: |-
+      {{ _nvme_smart | replace('FIELD', 'avail_spare') }}
+
+  - id: disk.nvme.data_units_written
+    name: data_units_written
+    kind: C
+    cmd: |-
+      {{ _nvme_smart | replace('FIELD', 'data_units_written') }}
+
+  - id: disk.nvme.model_fw
+    name: nvme model/fw
+    kind: A
+    sym: true
+    cmd: |-
+      for d in /sys/class/nvme/nvme*; do [ -e "$d/model" ] || continue; printf "%s=%s/%s " "${d##*/}" "$(xargs < "$d/model" | tr ' ' '_')" "$(xargs < "$d/firmware_rev")"; done | grep .
+
+  - id: disk.scheduler
+    name: scheduler
+    kind: B
+    value: |-
+      {% for d in [precheck_os_disk] + precheck_data_disks %}{% set f = (ansible_facts.devices | default({})).get(d, {}) %}{{ d }}={{ f.get('scheduler_mode', '') or 'none' }} {% endfor %}
+
+  - id: disk.xfs_max_retries
+    name: xfs max_retries (EIO)
+    kind: B
+    cmd: |-
+      for f in /sys/fs/xfs/*/error/metadata/EIO/max_retries; do [ -e "$f" ] || continue; d="${f#/sys/fs/xfs/}"; printf "%s=%s " "${d%%/*}" "$(cat "$f")"; done | grep .
+
+  - id: disk.partition_scheme
+    name: partition scheme
+    kind: B
+    sym: true
+    cmd: |-
+      lsblk -dn -o PTTYPE "/dev/{{ precheck_os_disk }}" | grep .
+
+  - id: disk.leftover
+    name: partition 잔존 (파티션 수/서명 수)
+    kind: B
+    cmd: |-
+      for d in {{ _dd }}; do printf "%s=%s/%s " "$d" "$(lsblk -ln -o NAME "/dev/$d" | tail -n +2 | wc -l)" "$(wipefs -n "/dev/$d" | tail -n +2 | wc -l)"; done | grep .
+
+  - id: disk.fstab_devname
+    name: fstab uuid (장치 이름으로 적힌 줄 수)
+    kind: B
+    cmd: |-
+      awk '$1 ~ /^\/dev\/(sd|vd|nvme|xvd)/ {n++} END{print n+0}' /etc/fstab
+
+  - id: disk.hba_model
+    name: raid/hba model
+    kind: A
+    sym: true
+    cmd: |-
+      lspci | grep -iE 'raid|sas|scsi|non-volatile' | cut -d' ' -f2- | paste -sd';' | grep .
+
+  - id: disk.hba_driver
+    name: raid/hba 드라이버
+    kind: A
+    sym: true
+    cmd: |-
+      cat /sys/class/scsi_host/host*/proc_name 2>/dev/null | sort | uniq -c | awk '{printf "%s=%s ", $2, $1}' | grep .
+
+  - id: disk.raid_fw
+    name: raid fw (storcli)
+    kind: A
+    sym: true
+    cmd: |-
+      storcli /c0 show | awk -F' = ' '/^FW Version/{print $2}' | grep .
+
+  - id: disk.await_util
+    name: await ms / io utilization % (1초)
+    kind: C
+    cmd: |-
+      python3 - <<'PY'
+      import time
+      def snap():
+          out = {}
+          for line in open('/proc/diskstats'):
+              f = line.split()
+              if f[2].startswith(('loop', 'dm-', 'sr', 'zram')) or f[2][-1].isdigit() and not f[2].startswith('nvme'):
+                  continue
+              out[f[2]] = (int(f[3]) + int(f[7]), int(f[6]) + int(f[10]), int(f[12]))
+          return out
+      a = snap(); time.sleep(1); b = snap()
+      print(' '.join('%s=%.1fms/%.0f%%' % (d, (b[d][1] - a[d][1]) / max(b[d][0] - a[d][0], 1), (b[d][2] - a[d][2]) / 10) for d in sorted(b) if d in a))
+      PY
+
+  - id: disk.mount_opts
+    name: 마운트 옵션
+    kind: B
+    value: |-
+      {% for m in precheck_data_mounts %}{% set f = ansible_facts.mounts | default([]) | selectattr('mount', 'eq', m) | first | default({}) %}{{ m }}={{ f.get('options', '없음') }} {% endfor %}
+
+  - id: disk.by_path
+    name: by-path 존재
+    kind: B
+    cmd: |-
+      for d in {{ precheck_os_disk }} {{ _dd }}; do printf "%s=%s " "$d" "$(ls -l /dev/disk/by-path 2>/dev/null | grep -c "/$d$")"; done
+
+  - id: disk.data_size_kinds
+    name: 드라이브 용량 균등성 (크기 종류 수)
+    kind: B
+    sym: true
+    cmd: |-
+      [ -n "{{ _dd }}" ] && for d in {{ _dd }}; do lsblk -dn -b -o SIZE "/dev/$d"; done | sort -u | wc -l

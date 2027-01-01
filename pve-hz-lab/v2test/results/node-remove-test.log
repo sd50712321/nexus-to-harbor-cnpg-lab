@@ -1,0 +1,461 @@
+### 02:47:07 A. w3 Longhorn 스케줄 끄기 + eviction 요청
+node.longhorn.io/w3 patched
+-- 02:47:32
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-35fbcc9a   w2    running   false
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-b40f0f5e   w3    running   false
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-d25528b8   w1    running   false
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-4c7c2fd0   w3    running   false
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-51014411   w2    running   false
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-b91d0efb   w1    running   false
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-61ac1376   w3    running   false
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-6611dd46   w1    running   false
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-b7aa2102   w2    running   false
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873   healthy   3
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486   healthy   3
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d   healthy   3
+-- 02:47:52
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-35fbcc9a   w2    running   false
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-b40f0f5e   w3    running   true
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-d25528b8   w1    running   false
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-4c7c2fd0   w3    running   true
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-51014411   w2    running   false
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-b91d0efb   w1    running   false
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-61ac1376   w3    running   true
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-6611dd46   w1    running   false
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-b7aa2102   w2    running   false
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873   healthy   3
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486   healthy   3
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d   healthy   3
+-- 02:48:13
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-35fbcc9a   w2    running   false
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-b40f0f5e   w3    running   true
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-d25528b8   w1    running   false
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-4c7c2fd0   w3    running   true
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-51014411   w2    running   false
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-b91d0efb   w1    running   false
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-61ac1376   w3    running   true
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-6611dd46   w1    running   false
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-b7aa2102   w2    running   false
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873   healthy   3
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486   healthy   3
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d   healthy   3
+-- 02:48:33
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-35fbcc9a   w2    running   false
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-b40f0f5e   w3    running   true
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-d25528b8   w1    running   false
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-4c7c2fd0   w3    running   true
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-51014411   w2    running   false
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-b91d0efb   w1    running   false
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-61ac1376   w3    running   true
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-6611dd46   w1    running   false
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-b7aa2102   w2    running   false
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873   healthy   3
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486   healthy   3
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d   healthy   3
+-- 02:48:53
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-35fbcc9a   w2    running   false
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-b40f0f5e   w3    running   true
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-d25528b8   w1    running   false
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-4c7c2fd0   w3    running   true
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-51014411   w2    running   false
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-b91d0efb   w1    running   false
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-61ac1376   w3    running   true
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-6611dd46   w1    running   false
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-b7aa2102   w2    running   false
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873   healthy   3
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486   healthy   3
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d   healthy   3
+-- 02:49:14
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-35fbcc9a   w2    running   false
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-b40f0f5e   w3    running   true
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-d25528b8   w1    running   false
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-4c7c2fd0   w3    running   true
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-51014411   w2    running   false
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-b91d0efb   w1    running   false
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-61ac1376   w3    running   true
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-6611dd46   w1    running   false
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-b7aa2102   w2    running   false
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873   healthy   3
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486   healthy   3
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d   healthy   3
+LAST SEEN   TYPE     REASON                  OBJECT                                                        MESSAGE
+93s         Normal   EvictionUserRequested   replica/pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-b40f0f5e   Requesting replica pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-b40f0f5e eviction from node w3 and disk 5aa3c319-5c04-4792-ba9a-70783cffd420
+93s         Normal   EvictionUserRequested   replica/pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-4c7c2fd0   Requesting replica pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-4c7c2fd0 eviction from node w3 and disk 5aa3c319-5c04-4792-ba9a-70783cffd420
+93s         Normal   EvictionUserRequested   replica/pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-61ac1376   Requesting replica pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-61ac1376 eviction from node w3 and disk 5aa3c319-5c04-4792-ba9a-70783cffd420
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873 [{"lastProbeTime":"","lastTransitionTime":"2026-12-07T00:51:09Z","message":"","reason":"","status":"False","type":"WaitForBackingImage"},{"lastProbeTime":"","lastTransitionTime":"2026-12-07T00:51:09Z","message":"","reason":"","status":"False","type":"TooManySnapshots"},{"lastProbeTime":"","lastTransitionTime":"2026-12-07T02:47:41Z","message":"precheck new replica failed: disks are unavailable","reason":"ReplicaSchedulingFailure","status":"False","type":"Scheduled"},{"lastProbeTime":"","lastTransitionTime":"2026-12-07T00:51:09Z","message":"","reason":"","status":"False","type":"OfflineRebuilding"},{"lastProbeTime":"","lastTransitionTime":"2026-12-07T00
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486 [{"lastProbeTime":"","lastTransitionTime":"2026-12-07T00:51:50Z","message":"","reason":"","status":"False","type":"WaitForBackingImage"},{"lastProbeTime":"","lastTransitionTime":"2026-12-07T00:51:50Z","message":"","reason":"","status":"False","type":"TooManySnapshots"},{"lastProbeTime":"","lastTransitionTime":"2026-12-07T02:47:41Z","message":"precheck new replica failed: disks are unavailable","reason":"ReplicaSchedulingFailure","status":"False","type":"Scheduled"},{"lastProbeTime":"","lastTransitionTime":"2026-12-07T00:51:50Z","message":"","reason":"","status":"False","type":"OfflineRebuilding"},{"lastProbeTime":"","lastTransitionTime":"2026-12-07T00
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d [{"lastProbeTime":"","lastTransitionTime":"2026-12-07T00:49:14Z","message":"","reason":"","status":"False","type":"WaitForBackingImage"},{"lastProbeTime":"","lastTransitionTime":"2026-12-07T02:47:41Z","message":"precheck new replica failed: disks are unavailable","reason":"ReplicaSchedulingFailure","status":"False","type":"Scheduled"},{"lastProbeTime":"","lastTransitionTime":"2026-12-07T00:49:14Z","message":"","reason":"","status":"False","type":"TooManySnapshots"},{"lastProbeTime":"","lastTransitionTime":"2026-12-07T00:49:15Z","message":"","reason":"","status":"False","type":"OfflineRebuilding"},{"lastProbeTime":"","lastTransitionTime":"2026-12-07T00
+### 02:49:23 B. 볼륨 복제본 수 3 -> 2
+volume.longhorn.io/pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873 patched
+volume.longhorn.io/pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486 patched
+volume.longhorn.io/pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d patched
+02:49:39 노드별 복제본:       1        3 w1       3 w2 / healthy healthy healthy
+02:49:49 노드별 복제본:       1        3 w1       3 w2 / healthy healthy healthy
+02:49:59 노드별 복제본:       1        3 w1       3 w2 / healthy healthy healthy
+02:50:10 노드별 복제본:       1        3 w1       3 w2 / healthy healthy healthy
+02:50:20 노드별 복제본:       1        3 w1       3 w2 / healthy healthy healthy
+02:50:30 노드별 복제본:       1        3 w1       3 w2 / healthy healthy healthy
+{}
+### 02:50:31 C. cordon + drain w3
+node/w3 cordoned
+pod/csi-provisioner-5688b6dbf4-rzt46 evicted
+pod/hubble-ui-5478cfb8d-gn8jk evicted
+pod/csi-attacher-7dc7798568-czjb6 evicted
+pod/csi-resizer-6547d9546d-7ghgw evicted
+pod/longhorn-driver-deployer-57f499cdc6-xz5t7 evicted
+evicting pod longhorn/instance-manager-d21c3f6d34c19fb1314f88727d72f3d6
+error when evicting pods/"instance-manager-d21c3f6d34c19fb1314f88727d72f3d6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod longhorn/instance-manager-d21c3f6d34c19fb1314f88727d72f3d6
+error when evicting pods/"instance-manager-d21c3f6d34c19fb1314f88727d72f3d6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+pod/pg-prod-2 evicted
+evicting pod longhorn/instance-manager-d21c3f6d34c19fb1314f88727d72f3d6
+error when evicting pods/"instance-manager-d21c3f6d34c19fb1314f88727d72f3d6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod longhorn/instance-manager-d21c3f6d34c19fb1314f88727d72f3d6
+pod/instance-manager-d21c3f6d34c19fb1314f88727d72f3d6 evicted
+node/w3 drained
+-- 02:51:00 drain 종료
+pg-prod-1                  1/1   Running   0     102m   10.248.3.146   w1       <none>   <none>
+pg-prod-2                  0/1   Pending   0     6s     <none>         <none>   <none>   <none>
+pg-prod-3                  1/1   Running   0     118m   10.248.4.179   w2       <none>   <none>
+pgbench-6df9869766-9q92m   1/1   Running   0     92m    10.248.1.115   cp2      <none>   <none>
+pg-prod-3 Waiting for the instances to become active
+kube-system cilium-8cqjw Running
+kube-system cilium-envoy-4c544 Running
+longhorn engine-image-ei-493e04e7-x4qbr Running
+longhorn longhorn-csi-plugin-mdj96 Running
+longhorn longhorn-manager-r874l Running
+-- 02:51:15 drain 뒤 Longhorn 상태
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-35fbcc9a   w2    stopped
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873-r-d25528b8   w1    stopped
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-51014411   w2    running
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-b91d0efb   w1    running
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-6611dd46   w1    running
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-b7aa2102   w2    running
+pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873   detached   unknown   
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486   attached   healthy   w2
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d   attached   healthy   w1
+3
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486 w2 true
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d w1 true
+### 02:51:15 C2. DB 인스턴스 3 -> 2 (pg-prod-2 는 갈 노드가 없음)
+cluster.postgresql.cnpg.io/pg-prod patched
+pod/pg-prod-1                  1/1   Running   0     102m
+pod/pg-prod-2                  0/1   Pending   0     42s
+pod/pg-prod-3                  1/1   Running   0     119m
+pod/pgbench-6df9869766-9q92m   1/1   Running   0     93m
+persistentvolumeclaim/pg-prod-1   Bound   pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d   2Gi   RWO   pgtest-v2   <unset>   1
+persistentvolumeclaim/pg-prod-2   Bound   pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873   2Gi   RWO   pgtest-v2   <unset>   1
+persistentvolumeclaim/pg-prod-3   Bound   pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486   2Gi   RWO   pgtest-v2   <unset>   1
+pg-prod-3 Waiting for the instances to become active ["pg-prod-1","pg-prod-2","pg-prod-3"]
+persistentvolumeclaim "pg-prod-2" deleted from v2test namespace
+pod "pg-prod-2" deleted from v2test namespace
+pod/pg-prod-1                  1/1   Running   0     103m
+pod/pg-prod-3                  1/1   Running   0     119m
+pod/pgbench-6df9869766-9q92m   1/1   Running   0     94m
+persistentvolumeclaim/pg-prod-1   Bound   pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d   2Gi   RWO   pgt
+persistentvolumeclaim/pg-prod-3   Bound   pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486   2Gi   RWO   pgt
+pg-prod-3 / Cluster in healthy state / ["pg-prod-1","pg-prod-3"]
+### 02:52:14 D. kubectl delete node w3
+node "w3" deleted
+-- 02:52:29
+cp1 Ready cp2 Ready cp3 Ready w1 Ready w2 Ready
+w1 True true|w2 True true
+5
+-- 02:52:45
+cp1 Ready cp2 Ready cp3 Ready w1 Ready w2 Ready
+w1 True true|w2 True true
+5
+-- 02:53:00
+cp1 Ready cp2 Ready cp3 Ready w1 Ready w2 Ready
+w1 True true|w2 True true
+5
+-- 02:53:15
+cp1 Ready cp2 Ready cp3 Ready w1 Ready w2 Ready
+w1 True true|w2 True true
+0
+-- 클러스터 쪽 남은 것
+cp1 cp2 cp3 w1 w2
+cp1 cp2 cp3 w1 w2
+cp1 cp2 cp3 w1 w2
+instancemanager.longhorn.io/instance-manager-0daf56dc7e72479d4a34dc78a7ce978c   v2    running   aio   w1    157m
+instancemanager.longhorn.io/instance-manager-ca6e57d68f16c56124d47e22bcff95e6   v2    running   aio   w2    157m
+engineimage.longhorn.io/ei-493e04e7   false   deployed   docker.io/longhornio/longhorn-engine:v1.12.1   0     116d   157m
+csi-attacher
+csi-provisioner
+instance-manager-0daf56dc7e72479d4a34dc78a7ce978c
+instance-manager-ca6e57d68f16c56124d47e22bcff95e6
+0
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486   attached   healthy
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d   attached   healthy
+### 02:53:34 E. w3: kubeadm reset 전 상태 / reset / 남은 것
+-- reset 전: 컨테이너 0개, nvme 0, hugepages free 1024, reactor 0
+[preflight] Running pre-flight checks
+W1207 02:53:38.949755  287701 removeetcdmember.go:105] [reset] No kubeadm config, using etcd pod spec to get data directory
+[reset] Deleted contents of the etcd data directory: /var/lib/etcd
+[reset] Stopping the kubelet service
+[reset] Unmounting mounted directories in "/var/lib/kubelet"
+W1207 02:54:09.040055  287701 cleanupnode.go:104] [reset] Failed to remove containers: [failed to stop running pod 0db32c838771bf45e21fd96f60e83acfe83a4fbff3341d59761afe7a9bbb8f58: rpc error: code = DeadlineExceeded desc = stream terminated by RST_STREAM with error code: CANCEL, failed to stop running pod 92c6a34b67c0d64fb7d889483621cfc3aaed4b6659639401314ce241b2149580: rpc error: code = DeadlineExceeded desc = stream terminated by RST_STREAM with error code: CANCEL, failed to stop running pod c2a8b21bf4140a083a5bbc4b96aa463ca4916b935322e22e415af62fd04c856c: rpc error: code = DeadlineExceeded desc = stream terminated by RST_STREAM with error code: CANCEL]
+[reset] Deleting contents of directories: [/etc/kubernetes/manifests /var/lib/kubelet /etc/kubernetes/pki]
+[reset] Deleting files: [/etc/kubernetes/admin.conf /etc/kubernetes/super-admin.conf /etc/kubernetes/kubelet.conf /etc/kubernetes/bootstrap-kubelet.conf /etc/kubernetes/controller-manager.conf /etc/kubernetes/scheduler.conf]
+
+The reset process does not perform cleanup of CNI plugin configuration,
+network filtering rules and kubeconfig files.
+
+For information on how to perform this cleanup manually, please see:
+    https://k8s.io/docs/reference/setup-tools/kubeadm/kubeadm-reset/
+
+-- reset 뒤
+kubelet: inactive / enabled, containerd: active, 컨테이너 6개, 이미지 19개
+남음 /etc/kubernetes : 3개 항목, 4.0K
+남음 /var/lib/kubelet : 0개 항목, 0
+없음 /var/lib/etcd
+남음 /etc/cni/net.d : 1개 항목, 4.0K
+남음 /opt/cni/bin : 21개 항목, 84M
+남음 /var/lib/cni : 4개 항목, 16K
+남음 /var/lib/longhorn : 9개 항목, 2.3M
+남음 /dev/longhorn : 0개 항목, 0
+남음 /var/run/cilium : 3338개 항목, 3.9M
+없음 /var/lib/cilium
+남음 /sys/fs/bpf/cilium : 41개 항목, 0
+남음 /sys/fs/bpf/tc : 45개 항목, 0
+남음 /var/lib/containerd : 105560개 항목, 6.1G
+남음 /var/log/pods : 15개 항목, 592K
+남음 /var/log/containers : 6개 항목, 12K
+없음 /root/.kube
+남음 /run/longhorn : 2개 항목, 0
+/etc/kubernetes
+/etc/kubernetes/manifests
+/etc/kubernetes/kubeadm-join-config.yaml
+/etc/kubernetes/pki
+/var/lib/kubelet
+/etc/cni/net.d: 05-cilium.conflist  /opt/cni/bin: bandwidth bridge cilium-cni dhcp dummy firewall host-device host-local ipvlan LICENSE loopback macvlan portmap ptp README.md sbr static tap tuning vlan vrf
+링크: lo eth0 cilium_net@cilium_host cilium_host@cilium_net cilium_vxlan lxcef1fbc8dcad6@if14 lxcbd75bfe7bc0a@if16 lxcf922c815b490@if28
+라우트: 9줄, ip rule: 4줄, iptables-save: 80줄 (CILIUM 42)
+bpf 프로그램: 0 (bpftool 없으면 0), tc: 0줄
+마운트: 1개
+none on /run/cilium/cgroupv2 type cgroup2 (rw,relatime,seclabel)
+nvme: 0, dm: control, 프로세스: 
+HugePages_Total:    1024 HugePages_Free:     1024
+### 02:55:52 F1. 확인 스크립트 — kubeadm reset 만 한 상태
+[hugepage]
+  남음  HugePages_Total = 0 : 1024
+  남음  커널 인자에 hugepages 없음 : hugepagesz=2M hugepages=1024
+  남음  sysctl.d 에 nr_hugepages 없음 : /etc/sysctl.d/90-longhorn-v2-hugepages.conf
+[커널 모듈]
+  남음  SPDK·NVMe-TCP·iSCSI 모듈 미적재 : uio_pci_generic vfio_pci nvme_tcp
+  남음  modules-load.d 에 longhorn 없음 : longhorn.conf longhorn-v2.conf
+[스토리지]
+  남음  iscsid 꺼짐 : enabled
+  남음  디스크 머리 16MiB 가 0 : /dev/sdb /dev/zero differ: byte 1, line 1
+[파일]
+  남음  /etc/kubernetes 없음 : /etc/kubernetes /etc/kubernetes/manifests /etc/kubernetes/kubeadm-join-config.yaml
+  남음  /var/lib/kubelet 없음 : /var/lib/kubelet
+  남음  /etc/cni/net.d 없음 : /etc/cni/net.d /etc/cni/net.d/05-cilium.conflist
+  남음  /var/lib/cni 없음 : /var/lib/cni /var/lib/cni/results /var/lib/cni/results/cilium-c2a8b21bf4140a083a5bbc4b96aa463ca4916b935322e22e415af62fd04c856c-eth0
+  남음  /var/lib/longhorn 없음 : /var/lib/longhorn /var/lib/longhorn/logs /var/lib/longhorn/logs/instance-manager-v2.log
+  남음  /dev/longhorn 없음 : /dev/longhorn
+  남음  /run/longhorn 없음 : /run/longhorn /run/longhorn/spdk-pvc-1de4aea2-806b-4ecb-bce9-fa3ad6918873.lock /run/longhorn/spdk-pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d.lock
+  남음  /var/run/cilium 없음 : /var/run/cilium /var/run/cilium/health.sock /var/run/cilium/state
+  남음  /sys/fs/bpf/cilium 없음 : /sys/fs/bpf/cilium /sys/fs/bpf/cilium/endpoints /sys/fs/bpf/cilium/endpoints/874
+  남음  /var/log/pods 없음 : /var/log/pods /var/log/pods/longhorn_longhorn-manager-r874l_08a4d4ec-d88c-4137-9642-db7fd49b589e /var/log/pods/longhorn_longhorn-manager-r874l_08a4d4ec-d88c-4137-9642-db7fd49b589e/longhorn-manager
+  남음  /var/log/containers 없음 : /var/log/containers /var/log/containers/longhorn-manager-r874l_longhorn_longhorn-manager-5eca1fc6c02843dd08d9afb670362552b0cb6121562b7663b11621e66260c4ed.log /var/log/containers/longhorn-manager-r874l_longhorn_pre-pull-share-manager-image-91449d5b4ab2382b3a6ce09aebbb897ad7934b8295104320bd1517572e0299b4.log
+  남음  /var/lib/containerd 비어 있음 : /var/lib/containerd/tmpmounts /var/lib/containerd/io.containerd.content.v1.content /var/lib/containerd/io.containerd.content.v1.content/ingest
+[네트워크]
+  남음  cilium·lxc 인터페이스 없음 : cilium_net@cilium_host cilium_host@cilium_net cilium_vxlan
+  남음  Pod 대역 라우트 없음 : 10.248.0.0/24 via 10.248.5.139 dev cilium_host proto kernel src 10.248.5.139 mtu 1450  10.248.1.0/24 via 10.248.5.139 dev cilium_host proto kernel src 10.248.5.139 mtu 1450  10.248.2.0/24 via 10.248.5.139 dev cilium_host proto kernel src 10.248.5.139 mtu 1450 
+  남음  추가 ip rule 없음 : 9:	from all fwmark 0x200/0xf00 lookup 2004
+  남음  CILIUM·KUBE iptables 없음 : :CILIUM_POST_mangle - [0:0] :CILIUM_PRE_mangle - [0:0] :KUBE-IPTABLES-HINT - [0:0]
+  남음  cni netns 없음 : cni-71666a36-c1ab-0f1b-862d-dc5c2096d5b4 (id: 11) cni-c0630752-eba7-fb45-4794-a9bfb622291c (id: 5) cni-20ce8d19-673b-a9f2-689d-4b7025d197b4 (id: 4)
+[프로세스·서비스]
+  남음  관련 프로세스 없음 : 1104 containerd 1253 iscsid
+  남음  kubelet 꺼짐 : enabled
+  남음  containerd 꺼짐 : enabled
+[OS 수준]
+  남음  관련 rpm 없음 : kubernetes-cni-1.7.1-150500.1.1.x86_64 containerd.io-2.4.2-4.el10.x86_64 kubelet-1.34.11-150500.1.1.x86_64
+  남음  containerd·crictl 설정 없음 : /etc/containerd /etc/crictl.yaml /opt/cni
+  남음  k8s sysctl·모듈 설정 없음 : /etc/modules-load.d/k8s.conf /etc/sysctl.d/99-kubernetes.conf
+  남음  ip_forward = 0 : 1
+  남음  SELinux enforcing : Permissive
+
+결과: 32 항목 남음
+### 02:55:57 F2. 정리 스크립트 (LEVEL=os, 디스크 지움)
+[02:56:01] 1. kubeadm reset
+[02:56:31] 2. 남은 파드 샌드박스·컨테이너 제거
+[02:56:42] 3. NVMe-oF·iSCSI 세션, dm, 마운트 정리
+[02:56:42] 4. 쿠버네티스·CNI·Cilium·Longhorn 파일 삭제
+[02:56:42]    /var/lib/containerd 비우기
+[02:56:46] 5. hugepage·커널 모듈·iscsid 되돌리기
+[02:56:46]    디스크 지우기: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1 -> /dev/sdb
+[02:56:46] 6. 패키지·sysctl·모듈·SELinux 되돌리기
+[02:56:48] 끝. 재부팅한 뒤 node-decommission-verify.sh 로 확인한다.
+### 02:56:48 F3. 확인 — 정리 뒤, 재부팅 전
+[hugepage]
+  남음  커널 인자에 hugepages 없음 : hugepagesz=2M hugepages=1024
+[커널 모듈]
+  남음  SPDK·NVMe-TCP·iSCSI 모듈 미적재 : uio_pci_generic vfio_pci nvme_tcp
+[스토리지]
+[파일]
+[네트워크]
+  남음  cilium·lxc 인터페이스 없음 : cilium_net@cilium_host cilium_host@cilium_net cilium_vxlan
+  남음  Pod 대역 라우트 없음 : 10.248.0.0/24 via 10.248.5.139 dev cilium_host proto kernel src 10.248.5.139 mtu 1450  10.248.1.0/24 via 10.248.5.139 dev cilium_host proto kernel src 10.248.5.139 mtu 1450  10.248.2.0/24 via 10.248.5.139 dev cilium_host proto kernel src 10.248.5.139 mtu 1450 
+  남음  추가 ip rule 없음 : 9:	from all fwmark 0x200/0xf00 lookup 2004
+[프로세스·서비스]
+[OS 수준]
+  남음  ip_forward = 0 : 1
+  남음  SELinux enforcing : Permissive
+
+결과: 7 항목 남음
+### 02:57:02 G. w3 재부팅
+-- 02:57:30 접속 복귀
+[hugepage]
+  OK    HugePages_Total = 0
+  OK    커널 인자에 hugepages 없음
+  OK    sysctl.d 에 nr_hugepages 없음
+[커널 모듈]
+  남음  SPDK·NVMe-TCP·iSCSI 모듈 미적재 : nvme_tcp iscsi_tcp
+  OK    modules-load.d 에 longhorn 없음
+[스토리지]
+  OK    SPDK NVMe 장치 없음
+  OK    pvc dm 장치 없음
+  OK    iSCSI 세션 없음
+  OK    iscsid 꺼짐
+  OK    디스크 머리 16MiB 가 0
+[파일]
+  OK    /etc/kubernetes 없음
+  OK    /var/lib/kubelet 없음
+  OK    /var/lib/etcd 없음
+  OK    /etc/cni/net.d 없음
+  OK    /var/lib/cni 없음
+  OK    /var/lib/longhorn 없음
+  OK    /dev/longhorn 없음
+  OK    /run/longhorn 없음
+  OK    /var/run/cilium 없음
+  OK    /var/lib/cilium 없음
+  OK    /sys/fs/bpf/cilium 없음
+  OK    /var/log/pods 없음
+  OK    /var/log/containers 없음
+  OK    /root/.kube 없음
+  OK    /var/lib/containerd 비어 있음
+[네트워크]
+  OK    cilium·lxc 인터페이스 없음
+  OK    Pod 대역 라우트 없음
+  OK    추가 ip rule 없음
+  OK    CILIUM·KUBE iptables 없음
+  OK    cni netns 없음
+[프로세스·서비스]
+  OK    관련 프로세스 없음
+  OK    kubelet 꺼짐
+  OK    containerd 꺼짐
+[OS 수준]
+  OK    관련 rpm 없음
+  OK    containerd·crictl 설정 없음
+  OK    k8s sysctl·모듈 설정 없음
+  OK    ip_forward = 0
+  OK    SELinux enforcing
+
+결과: 1 항목 남음
+
+BOOT_IMAGE=(hd0,gpt3)/vmlinuz-6.12.0-264.22.1.el10_3.x86_64 console=ttyS0,115200n8 no_timer_check root=UUID=01582c00-2b49-4e9b-86ee-75f418a4b720 crashkernel=2G-64G:256M,64G-:512M
+MemFree:         7350772 kB MemAvailable:    7390824 kB HugePages_Total:       0
+sudo: iptables-save: command not found
+lo eth0
+10.10.10.0/24 via 10.20.10.1 dev eth0 proto static metric 100 |10.20.10.0/24 dev eth0 proto kernel scope link src 10.20.10.16 metric 100 
+0
+sda   20G QEMU HARDDISK
+sdb   20G QEMU HARDDISK
+sr0    4M QEMU DVD-ROM
+Enforcing
+/dev/sda4        19G  1.5G   17G   8% /
+### 02:58:38 H. 모듈이 남은 원인 — initramfs
+initramfs 생성 시각: 2026-12-04 16:24:37, dracut 모듈: nvdimm iscsi nvmf
+iscsi rpm 설치 시각: 2026-12-04T16:23:10, kernel-modules: 2026-12-04T16:23:16
+재생성 뒤 dracut 모듈: [] 크기 78M
+[hugepage]
+[커널 모듈]
+[스토리지]
+[파일]
+[네트워크]
+[프로세스·서비스]
+[OS 수준]
+
+결과: 흔적 없음
+0
+### 03:07:14 I. 초기화한 w3 재조인 결과 (rejoin-worker.yml --limit w3)
+cp1 Ready v1.34.11|cp2 Ready v1.34.11|cp3 Ready v1.34.11|w1 Ready v1.34.11|w2 Ready v1.34.11|w3 Ready v1.34.11
+v2-sdb  block max 0 avail 0 {'Ready': 'False Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: failed to find running instance manager for node w3; failed to get disk config: disk service client is nil', 'Schedulable': 'False Disk v2-sdb (/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on the node w3 is not ready'}
+{"cpu":"8","ephemeral-storage":"18753568344","hugepages-1Gi":"0","hugepages-2Mi":"2Gi","memory":"5765540Ki","pods":"110"}
+HugePages_Total:    1024
+00000000  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+### 03:07:23 J. w2 제거 — 이번엔 옮겨 갈 노드(w3)가 있다
+pg-prod-1 Running w1|pg-prod-3 Running w2|pgbench-6df9869766-9q92m Running cp2
+primary=pg-prod-3
+node.longhorn.io/w2 patched
++11s w1:runningx2 w2:runningx2 / healthy,healthy
++21s w1:runningx2 w2:runningx2 / healthy,healthy
++31s w1:runningx2 w2:runningx2 / healthy,healthy
++42s w1:runningx2 w2:runningx2 / healthy,healthy
++52s w1:runningx2 w2:runningx2 w3:runningx1 / healthy,healthy
++62s w1:runningx2 w2:runningx2 w3:runningx2 / healthy,healthy
++73s w1:runningx2 w2:runningx2 w3:runningx2 / healthy,healthy
++84s w1:runningx2 w2:runningx2 w3:runningx2 / healthy,healthy
++94s w1:runningx2 w2:runningx2 w3:runningx2 / healthy,healthy
++104s w1:runningx2 w2:runningx2 w3:runningx2 / healthy,healthy
++115s w1:runningx2 w2:runningx2 w3:runningx2 / healthy,healthy
++125s w1:runningx2 w2:runningx2 w3:runningx2 / healthy,healthy
++136s w1:runningx2 w2:runningx2 w3:runningx2 / healthy,healthy
++146s w1:runningx2 w2:runningx1 w3:runningx2 / healthy,healthy
++156s w1:runningx2 w2:runningx1 w3:runningx2 / healthy,healthy
++167s stopped:x1 w1:runningx2 w3:runningx2 / healthy,healthy
+### 03:10:33 K. w2 drain → delete node
+      1        2 w1       2 w3
+      1 pod/csi-attacher-7dc7798568-ln4q2 evicted
+      1 pod/csi-attacher-7dc7798568-w9lq5 evicted
+      1 pod/csi-provisioner-5688b6dbf4-mmfvw evicted
+      1 pod/csi-resizer-6547d9546d-49xh2 evicted
+      1 pod/csi-snapshotter-8678f767f6-6z6qd evicted
+      1 pod/csi-snapshotter-8678f767f6-hszdp evicted
+      1 pod/hubble-relay-5d7fbbddc-jzkp9 evicted
+      1 pod/hubble-ui-5478cfb8d-b7mkw evicted
+      1 pod/instance-manager-ca6e57d68f16c56124d47e22bcff95e6 evicted
+      1 pod/kyverno-admission-controller-59c579fc8c-fkzfw evicted
+      1 pod/longhorn-ui-76c7d77d89-bsnlm evicted
+      1 pod/pg-prod-3 evicted
+drain 40s
+pg-prod-1 1/1 Running w1|pg-prod-3 1/1 Running w3|pgbench-6df9869766-9q92m 1/1 Running cp2
+primary=pg-prod-1 Waiting for the instances to become active
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486   attached   healthy   w3
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d   attached   healthy   w1
+node "w2" deleted
+cp1 cp2 cp3 w1 w3
+w1 w3
+### 03:12:08 L. w2: 스크립트 한 번 (LEVEL=os + 디스크) → 재부팅 → 확인
+[03:12:12] 1. kubeadm reset
+[03:12:24] 2. 남은 파드 샌드박스·컨테이너 제거
+[03:12:28] 3. NVMe-oF·iSCSI 세션, dm, 마운트 정리
+[03:12:28] 4. 쿠버네티스·CNI·Cilium·Longhorn 파일 삭제
+[03:12:28]    /var/lib/containerd 비우기
+[03:12:33] 5. hugepage·커널 모듈·iscsid 되돌리기
+[03:12:34]    디스크 지우기: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1 -> /dev/sdb
+[03:12:34] 6. 패키지·sysctl·모듈·SELinux 되돌리기
+[03:13:45] 끝. 재부팅한 뒤 node-decommission-verify.sh 로 확인한다.
+-- 03:14:10 재부팅 완료
+[hugepage]
+[커널 모듈]
+[스토리지]
+[파일]
+[네트워크]
+[프로세스·서비스]
+[OS 수준]
+
+결과: 흔적 없음
+HugePages_Total:       0
+0
+0
+cp1 Ready cp2 Ready cp3 Ready w1 Ready w2 Ready w3 Ready
+w1 True True|w2 True True|w3 True True
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486   attached   healthy
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d   attached   healthy
+pvc-f0188d33-d4bb-4969-a44c-8a90ab6d3a40   attached   healthy
+      3 w1       3 w2       3 w3
+pg-prod-1 1/1 Running w1|pg-prod-2-join-xzxtk 1/1 Running w2|pg-prod-3 1/1 Running w3|pgbench-6df9869766-9q92m 1/1 Running cp2
+pg-prod-1 / Creating a new replica

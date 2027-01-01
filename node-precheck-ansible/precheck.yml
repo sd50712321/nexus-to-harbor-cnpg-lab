@@ -1,0 +1,31 @@
+---
+# 노드 사전 점검 (읽기만 한다). 영역은 --tags 로, 항목은 precheck_only 로 고른다.
+#   ansible-playbook -i inventories/<환경>/hosts.yml precheck.yml
+#   ansible-playbook -i ... precheck.yml --tags os,network
+#   ansible-playbook -i ... precheck.yml -e '{"precheck_only": ["os.sysctl"]}'
+- name: 노드 사전 점검
+  hosts: "{{ precheck_hosts | default('all') }}"
+  gather_facts: false
+  become: true
+  pre_tasks:
+    # 빌트인으로 읽을 수 있는 것은 여기서 한꺼번에 읽는다. 항목의 value 가 이 값을 쓴다.
+    - name: 하드웨어, OS, 네트워크 (setup)
+      ansible.builtin.setup:
+      tags: [always]
+    - name: 서비스 상태 (service_facts)
+      ansible.builtin.service_facts:
+      tags: [always]
+    - name: 설치된 패키지 (package_facts)
+      ansible.builtin.package_facts:
+      tags: [always]
+    - name: 계정 (getent)
+      ansible.builtin.getent:
+        database: passwd
+      tags: [always]
+  roles:
+    - {role: precheck_base, tags: [base]}
+    - {role: precheck_compute, tags: [compute]}
+    - {role: precheck_disk, tags: [disk]}
+    - {role: precheck_os, tags: [os]}
+    - {role: precheck_network, tags: [network]}
+    - {role: precheck_report, tags: [always]}

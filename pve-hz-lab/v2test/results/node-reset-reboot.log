@@ -1,0 +1,502 @@
+=== 2026-12-15T00:57:01Z 재부팅하는 길: w3 (복제본 이전 없이 바로 뗀다)
+      3 w1    running
+      3 w2    running
+      3 w3    running
+pg-prod-1                  1/1   Running   0             11m     10.248.3.112   w1    <non
+pg-prod-2                  1/1   Running   0             6m51s   10.248.6.229   w2    <non
+pg-prod-3                  1/1   Running   0             11m     10.248.5.138   w3    <non
+pgbench-6df9869766-9q92m   1/1   Running   1 (14m ago)   7d23h   10.248.1.127   cp2   <non
+--- drain
+evicting pod longhorn/instance-manager-d21c3f6d34c19fb1314f88727d72f3d6
+error when evicting pods/"instance-manager-d21c3f6d34c19fb1314f88727d72f3d6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod longhorn/instance-manager-d21c3f6d34c19fb1314f88727d72f3d6
+error when evicting pods/"instance-manager-d21c3f6d34c19fb1314f88727d72f3d6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod longhorn/instance-manager-d21c3f6d34c19fb1314f88727d72f3d6
+pod/pg-prod-3 evicted
+error when evicting pods/"instance-manager-d21c3f6d34c19fb1314f88727d72f3d6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod longhorn/instance-manager-d21c3f6d34c19fb1314f88727d72f3d6
+error when evicting pods/"instance-manager-d21c3f6d34c19fb1314f88727d72f3d6" -n "longhorn" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod longhorn/instance-manager-d21c3f6d34c19fb1314f88727d72f3d6
+pod/instance-manager-d21c3f6d34c19fb1314f88727d72f3d6 evicted
+node/w3 drained
+drain 28s
+--- delete node
+node "w3" deleted
+--- 삭제 직후 Longhorn
+w1    True    true   True    8d
+w2    True    true   True    7d21h
+w3    False   true   False   7d21h
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486   v2    detached   unknown          214
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d   v2    attached   degraded         214
+pvc-f0188d33-d4bb-4969-a44c-8a90ab6d3a40   v2    attached   degraded         214
+      2 w1    running
+      1 w1    stopped
+      2 w2    running
+      1 w2    stopped
+      3 w3    stopped
+--- [w3] 아무것도 안 한 상태의 확인 결과
+  남음  HugePages_Total = 0 : 1024
+  남음  커널 인자에 hugepages 없음 : hugepagesz=2M hugepages=1024
+  남음  sysctl.d 에 nr_hugepages 없음 : /etc/sysctl.d/90-longhorn-v2-hugepages.conf
+  남음  SPDK·NVMe-TCP·iSCSI 모듈 미적재 : iscsi_tcp nvme_tcp uio_pci_generic
+  남음  modules-load.d 에 longhorn 없음 : longhorn.conf longhorn-v2.conf
+  남음  iscsid 꺼짐 : enabled
+  남음  디스크 머리 16MiB 가 0 : /dev/sda /dev/zero differ: byte 1, line 1
+  남음  /etc/kubernetes 없음 : /etc/kubernetes /etc/kubernetes/manifests /etc/kubernetes/kubeadm-join-config.yaml
+  남음  /var/lib/kubelet 없음 : /var/lib/kubelet /var/lib/kubelet/instance-config.yaml /var/lib/kubelet/config.yaml
+  남음  /etc/cni/net.d 없음 : /etc/cni/net.d /etc/cni/net.d/05-cilium.conflist
+  남음  /var/lib/cni 없음 : /var/lib/cni /var/lib/cni/results /var/lib/cni/results/cni-loopback-31f066a44010fab8552acb698b6b3e2341cd3eb8f715005ed76fb37a5b846b3d-lo
+  남음  /var/lib/longhorn 없음 : /var/lib/longhorn /var/lib/longhorn/engine-binaries /var/lib/longhorn/engine-binaries/docker.io-longhornio-longhorn-engine-v1.12.1
+  남음  /dev/longhorn 없음 : /dev/longhorn
+  남음  /run/longhorn 없음 : /run/longhorn /run/longhorn/spdk-pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486.lock
+  남음  /var/run/cilium 없음 : /var/run/cilium /var/run/cilium/health.sock /var/run/cilium/deleteQueue
+  남음  /sys/fs/bpf/cilium 없음 : /sys/fs/bpf/cilium /sys/fs/bpf/cilium/endpoints /sys/fs/bpf/cilium/endpoints/2774
+  남음  /var/log/pods 없음 : /var/log/pods /var/log/pods/kube-system_cilium-envoy-kd5rf_59746d99-c971-4720-baf9-dc4345b6023a /var/log/pods/kube-system_cilium-envoy-kd5rf_59746d99-c971-4720-baf9-dc4345b6023a/cilium-envoy
+  남음  /var/log/containers 없음 : /var/log/containers /var/log/containers/longhorn-manager-jtbdp_longhorn_longhorn-manager-b5ff87c7b6f26331c62bed9a62d98e8c2a5bf18616ed34fd77700eb1a458b384.log /var/log/containers/longhorn-csi-plugin-dhwm4_longhorn_node-driver-registrar-87b03999f991ccac7f18117a8976833f3f2e4ebeeab82cbab9196d45b47d1cf5.log
+  남음  /var/lib/containerd 비어 있음 : /var/lib/containerd/tmpmounts /var/lib/containerd/io.containerd.content.v1.content /var/lib/containerd/io.containerd.content.v1.content/ingest
+  남음  cilium·lxc 인터페이스 없음 : cilium_net@cilium_host cilium_host@cilium_net cilium_vxlan
+  남음  Pod 대역 라우트 없음 : 10.248.0.0/24 via 10.248.5.124 dev cilium_host proto kernel src 10.248.5.124 mtu 1450  10.248.1.0/24 via 10.248.5.124 dev cilium_host proto kernel src 10.248.5.124 mtu 1450  10.248.2.0/24 via 10.248.5.124 dev cilium_host proto kernel src 10.248.5.124 mtu 1450 
+  남음  추가 ip rule 없음 : 9:	from all fwmark 0x200/0xf00 lookup 2004
+  남음  CILIUM·KUBE iptables 없음 : :CILIUM_POST_mangle - [0:0] :CILIUM_PRE_mangle - [0:0] :KUBE-IPTABLES-HINT - [0:0]
+  남음  cni netns 없음 : cni-23348871-2505-768f-f95e-677a500bd6db (id: 3) cni-e8d460c1-42a1-7aef-ca3a-504873d9bf8a (id: 1) cni-faffa997-63d1-d09f-0e15-91653fe93485 (id: 2)
+  남음  관련 프로세스 없음 : 998 containerd 1136 iscsid 1140 kubelet
+  남음  kubelet 꺼짐 : enabled
+  남음  containerd 꺼짐 : enabled
+  남음  파드 cgroup 에 남은 프로세스 없음 : /proc/2146/cgroup /proc/2198/cgroup /proc/2239/cgroup
+  남음  containerd-shim 없음 : 2099 containerd-shim 2172 containerd-shim 2951 containerd-shim
+  남음  /sys/fs/bpf 에 핀 없음 : /sys/fs/bpf/cilium /sys/fs/bpf/cilium/endpoints /sys/fs/bpf/cilium/devices
+  남음  cilium BPF 프로그램·맵 없음 : prog tail_handle_ipv x15 prog tail_nodeport_n x10 prog tail_drop_notif x9
+  참고  프로그램 145개 (cilium 이름 104), 맵 87개 (cilium 이름 55), 링크 24개 링크 종류: {'tracing': 1, 'cgroup': 11, 'xdp': 1, 'tcx': 11}
+결과: 31 항목 남음
+--- [w3] pre
+[00:58:11] kubeadm reset, kubelet·containerd 끄기
+[00:58:55] 부팅 때 되살아나는 Longhorn 설정 지우기 (hugepage, 모듈, iscsid)
+[00:58:56] 끝. 이제 재부팅하고, 올라온 뒤 'node-reset.sh post' 를 돌린다.
+pre 49s
+--- [w3] pre 뒤, 재부팅 전 확인
+  남음  HugePages_Total = 0 : 1024
+  남음  커널 인자에 hugepages 없음 : hugepagesz=2M hugepages=1024
+  남음  SPDK·NVMe-TCP·iSCSI 모듈 미적재 : iscsi_tcp nvme_tcp uio_pci_generic
+  남음  디스크 머리 16MiB 가 0 : /dev/sda /dev/zero differ: byte 1, line 1
+  남음  /etc/kubernetes 없음 : /etc/kubernetes /etc/kubernetes/manifests /etc/kubernetes/kubeadm-join-config.yaml
+  남음  /var/lib/kubelet 없음 : /var/lib/kubelet
+  남음  /etc/cni/net.d 없음 : /etc/cni/net.d /etc/cni/net.d/05-cilium.conflist
+  남음  /var/lib/cni 없음 : /var/lib/cni /var/lib/cni/results /var/lib/cni/results/cilium-a1955393ef570b75b1334c4f403b7bbda3a911466509739edab483620129e0eb-eth0
+  남음  /var/lib/longhorn 없음 : /var/lib/longhorn /var/lib/longhorn/engine-binaries /var/lib/longhorn/engine-binaries/docker.io-longhornio-longhorn-engine-v1.12.1
+  남음  /dev/longhorn 없음 : /dev/longhorn
+  남음  /run/longhorn 없음 : /run/longhorn /run/longhorn/spdk-pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486.lock
+  남음  /var/run/cilium 없음 : /var/run/cilium /var/run/cilium/health.sock /var/run/cilium/deleteQueue
+  남음  /sys/fs/bpf/cilium 없음 : /sys/fs/bpf/cilium /sys/fs/bpf/cilium/endpoints /sys/fs/bpf/cilium/endpoints/2774
+  남음  /var/log/pods 없음 : /var/log/pods /var/log/pods/kube-system_cilium-envoy-kd5rf_59746d99-c971-4720-baf9-dc4345b6023a /var/log/pods/kube-system_cilium-envoy-kd5rf_59746d99-c971-4720-baf9-dc4345b6023a/cilium-envoy
+  남음  /var/log/containers 없음 : /var/log/containers /var/log/containers/longhorn-manager-jtbdp_longhorn_longhorn-manager-b5ff87c7b6f26331c62bed9a62d98e8c2a5bf18616ed34fd77700eb1a458b384.log /var/log/containers/longhorn-csi-plugin-dhwm4_longhorn_node-driver-registrar-87b03999f991ccac7f18117a8976833f3f2e4ebeeab82cbab9196d45b47d1cf5.log
+  남음  /var/lib/containerd 비어 있음 : /var/lib/containerd/tmpmounts /var/lib/containerd/io.containerd.content.v1.content /var/lib/containerd/io.containerd.content.v1.content/ingest
+  남음  cilium·lxc 인터페이스 없음 : cilium_net@cilium_host cilium_host@cilium_net cilium_vxlan
+  남음  Pod 대역 라우트 없음 : 10.248.0.0/24 via 10.248.5.124 dev cilium_host proto kernel src 10.248.5.124 mtu 1450  10.248.1.0/24 via 10.248.5.124 dev cilium_host proto kernel src 10.248.5.124 mtu 1450  10.248.2.0/24 via 10.248.5.124 dev cilium_host proto kernel src 10.248.5.124 mtu 1450 
+  남음  추가 ip rule 없음 : 9:	from all fwmark 0x200/0xf00 lookup 2004
+  남음  CILIUM·KUBE iptables 없음 : :CILIUM_POST_mangle - [0:0] :CILIUM_PRE_mangle - [0:0] :KUBE-IPTABLES-HINT - [0:0]
+  남음  cni netns 없음 : cni-23348871-2505-768f-f95e-677a500bd6db (id: 3) cni-e8d460c1-42a1-7aef-ca3a-504873d9bf8a (id: 1)
+  남음  containerd-shim 없음 : 20856 bash
+  남음  /sys/fs/bpf 에 핀 없음 : /sys/fs/bpf/cilium /sys/fs/bpf/cilium/endpoints /sys/fs/bpf/cilium/devices
+  남음  cilium BPF 프로그램·맵 없음 : prog tail_handle_ipv x13 prog tail_nodeport_n x10 prog tail_drop_notif x8
+  참고  프로그램 113개 (cilium 이름 89), 맵 78개 (cilium 이름 50), 링크 23개 링크 종류: {'tracing': 1, 'cgroup': 11, 'xdp': 1, 'tcx': 10}
+결과: 24 항목 남음
+1
+--- [w3] 재부팅
+재부팅 38s, 이전 부팅 2026-12-15 00:42:29, 지금 2026-12-15 00:59:34
+--- [w3] 재부팅 뒤, post 전 확인
+  남음  디스크 머리 16MiB 가 0 : /dev/sdb /dev/zero differ: byte 1, line 1
+  남음  /etc/kubernetes 없음 : /etc/kubernetes /etc/kubernetes/manifests /etc/kubernetes/kubeadm-join-config.yaml
+  남음  /var/lib/kubelet 없음 : /var/lib/kubelet
+  남음  /etc/cni/net.d 없음 : /etc/cni/net.d /etc/cni/net.d/05-cilium.conflist
+  남음  /var/lib/cni 없음 : /var/lib/cni /var/lib/cni/results /var/lib/cni/results/cilium-a1955393ef570b75b1334c4f403b7bbda3a911466509739edab483620129e0eb-eth0
+  남음  /var/lib/longhorn 없음 : /var/lib/longhorn /var/lib/longhorn/engine-binaries /var/lib/longhorn/engine-binaries/docker.io-longhornio-longhorn-engine-v1.12.1
+  남음  /var/log/pods 없음 : /var/log/pods /var/log/pods/kube-system_cilium-envoy-kd5rf_59746d99-c971-4720-baf9-dc4345b6023a /var/log/pods/kube-system_cilium-envoy-kd5rf_59746d99-c971-4720-baf9-dc4345b6023a/cilium-envoy
+  남음  /var/log/containers 없음 : /var/log/containers /var/log/containers/longhorn-manager-jtbdp_longhorn_longhorn-manager-b5ff87c7b6f26331c62bed9a62d98e8c2a5bf18616ed34fd77700eb1a458b384.log /var/log/containers/longhorn-csi-plugin-dhwm4_longhorn_node-driver-registrar-87b03999f991ccac7f18117a8976833f3f2e4ebeeab82cbab9196d45b47d1cf5.log
+  남음  /var/lib/containerd 비어 있음 : /var/lib/containerd/tmpmounts /var/lib/containerd/io.containerd.content.v1.content /var/lib/containerd/io.containerd.content.v1.content/ingest
+  참고  프로그램 20개 (cilium 이름 0), 맵 2개 (cilium 이름 0), 링크 1개 링크 종류: {'tracing': 1}
+결과: 9 항목 남음
+NAME   TYPE  SIZE FSTYPE  MOUNTPOINT
+sda    disk   20G         
+├─sda1 part    2M         
+├─sda2 part  200M vfat    /boot/efi
+├─sda3 part 1000M xfs     /boot
+└─sda4 part 18.8G xfs     /
+sdb    disk   20G         
+lrwxrwxrwx. 1 root root  9 Dec 15 00:59 scsi-0QEMU_QEMU_HARDDISK_drive-scsi1 -> ../../sdb
+--- [w3] post
+[01:00:20] 쿠버네티스·CNI·Cilium·Longhorn 파일 삭제
+[01:00:20] containerd 저장소 비우기: /var/lib/containerd
+[01:00:28] 디스크 지우기: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1 -> /dev/sdb
+[01:00:28] 끝. node-decommission-verify.sh 로 확인한다.
+post 12s
+--- [w3] post 뒤 확인
+  참고  프로그램 19개 (cilium 이름 0), 맵 2개 (cilium 이름 0), 링크 1개 링크 종류: {'tracing': 1}
+결과: 흔적 없음
+HugePages_Total:       0
+Mem:               7           0           6           0           0           6
+lo               UNKNOWN        00:00:00
+eth0             UP             bc:24:11
+/dev/sda4        19G  2.0G   17G  11% /
+--- w3 다시 붙이기 (rejoin-worker.yml)
+fatal: [w3]: FAILED! => 
+PLAY RECAP *********************************************************************
+w3                         : ok=30   changed=4    unreachable=0    failed=1    skipped=6    rescued=0    ignored=0   
+TASKS RECAP ********************************************************************
+rejoin 95s
+cp1   Ready   control-plane   10d     v1.34.11
+cp2   Ready   control-plane   10d     v1.34.11
+cp3   Ready   control-plane   10d     v1.34.11
+w1    Ready   <none>          10d     v1.34.11
+w2    Ready   <none>          7d21h   v1.34.11
+w1    True    true   True    8d
+w2    True    true   True    7d21h
+w3    False   true   False   7d21h
+--- 1차 조인 실패: Destination directory /etc/kubernetes does not exist → 디렉터리를 다시 만들고 재시도
+    msg: All assertions passed
+w3                         : ok=48   changed=13   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+rejoin 131s
+cp1   Ready   control-plane   10d     v1.34.11
+cp2   Ready   control-plane   10d     v1.34.11
+cp3   Ready   control-plane   10d     v1.34.11
+w1    Ready   <none>          10d     v1.34.11
+w2    Ready   <none>          7d21h   v1.34.11
+w3    Ready   <none>          51s     v1.34.11
+w1    True    true   True   8d
+w2    True    true   True   7d21h
+w3    False   true   True   7d21h
+cilium-envoy-nzq27                0/1   Running   0             50s   
+cilium-hxd8h                      1/1   Running   0             50s   
+--- 조인 뒤 Longhorn 이 옛 노드 CR·지운 디스크를 어떻게 다루는지
+t=6s
+False 455158b0-ac65-4edb-a554-400630019b83 False NodeNotReady Waiting for disk v2-sdb (/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 to be ready
+detached unknown,attached degraded,attached degraded
+      2 w1    running,      1 w1    stopped,      2 w2    running,      1 w2    stopped,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=31s
+False 455158b0-ac65-4edb-a554-400630019b83 False NodeNotReady Waiting for disk v2-sdb (/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 to be ready
+detached unknown,attached degraded,attached degraded
+      2 w1    running,      1 w1    stopped,      2 w2    running,      1 w2    stopped,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=57s
+True 455158b0-ac65-4edb-a554-400630019b83 False NodeNotReady Waiting for disk v2-sdb (/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 to be ready
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=82s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: creating
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=107s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: creating
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=133s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=159s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=184s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=209s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=235s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=260s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=286s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=311s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=337s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=362s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=388s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=413s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=439s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=464s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=490s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=515s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=541s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=566s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=592s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=617s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attaching unknown,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      3 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+--- 옛 Longhorn 노드 CR 에 지운 디스크의 UUID 가 남아 디스크가 error. 옛 복제본과 디스크 항목을 지우고 다시 넣는다
+{"v2-sdb":{"allowScheduling":true,"diskDriver":"auto","diskType":"block","evictionRequested":false,"path":"/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1","storageReserved":6442450944,"tags":["v2"]}}
+replica.longhorn.io "pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-b98ff713" deleted from longhorn namespace
+replica.longhorn.io "pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d-r-619ead3a" deleted from longhorn namespace
+replica.longhorn.io "pvc-f0188d33-d4bb-4969-a44c-8a90ab6d3a40-r-c61033c2" deleted from longhorn namespace
+node.longhorn.io/w3 patched
+node.longhorn.io/w3 patched
+t=643s
+True 455158b0-ac65-4edb-a554-400630019b83 False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: error
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+{"v2-sdb":{"conditions":[{"lastProbeTime":"","lastTransitionTime":"2026-12-15T01:05:30Z","message":"Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: d
+
+Error from server (Forbidden): admission webhook "validator.longhorn.io" denied the request: spec and status of disks on node w3 are being syncing and please retry later.
+t=668s
+True 
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+node.longhorn.io/w3 patched (no change)
+디스크 재등록 요청까지 27s
+t=693s
+True  False NoDiskInfo Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is not ready: errors: disk is not in ready state, current state: creating
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=6s
+ ready=False
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=719s
+True 8194837d-b9b8-4c67-958e-6dff84cb19d6 True  Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is ready
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=31s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Init:0/1
+t=745s
+True 8194837d-b9b8-4c67-958e-6dff84cb19d6 True  Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is ready
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 PodInitializing
+t=56s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 PodInitializing
+t=770s
+True 8194837d-b9b8-4c67-958e-6dff84cb19d6 True  Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is ready
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Running
+t=82s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 0/1 Running
+t=796s
+True 8194837d-b9b8-4c67-958e-6dff84cb19d6 True  Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is ready
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=107s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=821s
+True 8194837d-b9b8-4c67-958e-6dff84cb19d6 True  Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is ready
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=132s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=847s
+True 8194837d-b9b8-4c67-958e-6dff84cb19d6 True  Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is ready
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=157s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=872s
+True 8194837d-b9b8-4c67-958e-6dff84cb19d6 True  Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is ready
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=182s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=897s
+True 8194837d-b9b8-4c67-958e-6dff84cb19d6 True  Disk v2-sdb(/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1) on node w3 is ready
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=208s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached degraded,attached degraded
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=233s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached healthy,attached healthy
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=258s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached healthy,attached healthy
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=283s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached healthy,attached healthy
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=308s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached healthy,attached healthy
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=333s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached healthy,attached healthy
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=358s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached healthy,attached healthy
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=383s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached healthy,attached healthy
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=408s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached healthy,attached healthy
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=433s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached healthy,attached healthy
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=459s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached healthy,attached healthy
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=484s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached healthy,attached healthy
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=509s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached healthy,attached healthy
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=534s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached healthy,attached healthy
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=559s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached healthy,attached healthy
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=584s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached healthy,attached healthy
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+t=609s
+8194837d-b9b8-4c67-958e-6dff84cb19d6 ready=True
+attached degraded,attached healthy,attached healthy
+      3 w1    running,      3 w2    running,      2 w3    running,      1 w3    stopped
+pg-prod-1 1/1 Running,pg-prod-2 1/1 Running,pg-prod-3 1/1 Running
+--- 옛 디스크 UUID 를 가리키는 복제본 r-b98ff713 이 삭제 중에 멈춤 (cannot find disk name for replica). finalizer 를 떼어 낸다
+replica.longhorn.io/pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486-r-b98ff713 patched
+finalizer 제거 뒤 103s
+pvc-4b402459-9d7e-46d8-b5c3-3dbe46cbe486   v2    attached   healthy         2147
+pvc-eef3fbdc-c92d-46f1-977a-f2ab6578280d   v2    attached   healthy         2147
+pvc-f0188d33-d4bb-4969-a44c-8a90ab6d3a40   v2    attached   healthy         2147
+      3 w1    running
+      3 w2    running
+      3 w3    running
+pg-prod-1                  1/1   Running   0             45m
+pg-prod-2                  1/1   Running   0             40m
+pg-prod-3                  1/1   Running   0             33m
+pgbench-6df9869766-9q92m   1/1   Running   1 (47m ago)   8d
+tps = 71.972893 (without initial connection time)
+01:26:46 pgbench exited, retry in 5s
+01:26:51 start

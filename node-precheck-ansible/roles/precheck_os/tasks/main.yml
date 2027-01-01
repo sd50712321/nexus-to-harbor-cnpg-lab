@@ -1,0 +1,17 @@
+---
+- name: os 항목 점검
+  ansible.builtin.include_role:
+    name: precheck_common
+    tasks_from: run
+  vars:
+    precheck_items: "{{ precheck_os_items }}"
+    precheck_category: os
+
+- name: sysctl 항목 점검 (목록은 precheck_sysctl_watch + node_sysctl 의 키)
+  ansible.builtin.include_role:
+    name: precheck_common
+    tasks_from: run
+  vars:
+    precheck_items: "{{ precheck_sysctl_watch | union(node_sysctl.keys() | list) | precheck_sysctl_items }}"
+    precheck_expect: "{{ node_sysctl | precheck_sysctl_expect }}"
+    precheck_category: os
